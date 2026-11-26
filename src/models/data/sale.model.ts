@@ -4,6 +4,7 @@ import { Return } from "./return.model";
 export interface Sale {
   rating?: number | null; // 1-5 rating
   phone_number?: string | null;
+  is_djezzy_student?: boolean;
   ID: number;
   CreatedAt: string;
   UpdatedAt: string;

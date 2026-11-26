@@ -1,5 +1,10 @@
 import { RootState } from "@/app/store";
 import { ProductVariantCombobox } from "@/components/feature-specific/company-products/product-variant-combobox";
+import { DjezzyStudentDiscountControl } from "@/components/feature-specific/djezzy/djezzy-student-discount-control";
+import {
+  computeDjezzyDiscount,
+  computeOrderNonPromoSubtotal,
+} from "@/utils/djezzy-pricing";
 import { Button } from "@/components/ui/button";
 import { Combobox } from "@/components/ui/combobox-standalone";
 import {
@@ -1203,7 +1208,29 @@ function CreateOrderDialog({
                   </Button>
                 </div>
                 {/* Summary area below the table */}
+                {(() => {
+                  const applyDjezzy = Boolean(watch("apply_djezzy_discount"));
+                  const nonPromoSubtotal = computeOrderNonPromoSubtotal(
+                    orderItems,
+                    (vid) =>
+                      inventoryData?.data?.items?.find(
+                        (i) => i.product_variant_id === vid
+                      )?.product
+                  );
+                  const djezzyDiscount = applyDjezzy
+                    ? computeDjezzyDiscount(nonPromoSubtotal).discount
+                    : 0;
+                  return (
                 <div className="mt-4 p-4 bg-muted/40 rounded flex flex-col gap-2">
+                  <DjezzyStudentDiscountControl
+                    phone={watch("shipping.phone_number")}
+                    secondaryPhone={watch("shipping.phone_number_2")}
+                    nonPromoSubtotal={nonPromoSubtotal}
+                    applied={applyDjezzy}
+                    onAppliedChange={(val) =>
+                      setValue("apply_djezzy_discount", val)
+                    }
+                  />
                   <div className="flex justify-between items-center">
                     <span className="font-semibold">Products Total</span>
                     <span className="font-semibold">
@@ -1256,6 +1283,17 @@ function CreateOrderDialog({
                       )}
                     />
                   </div>
+                  {applyDjezzy && djezzyDiscount > 0 && (
+                    <div className="flex justify-between items-center text-emerald-600 font-medium">
+                      <span>Djezzy Student (-30%)</span>
+                      <span>
+                        -{new Intl.NumberFormat("en-US", {
+                          style: "currency",
+                          currency: "DZD",
+                        }).format(djezzyDiscount)}
+                      </span>
+                    </div>
+                  )}
                   <div className="flex justify-between items-center">
                     <span>Discount</span>
                     <FormField
@@ -1297,7 +1335,8 @@ function CreateOrderDialog({
                         const total =
                           productsTotal +
                           (secondDeliveryCost || 0) -
-                          (discount || 0);
+                          (discount || 0) -
+                          djezzyDiscount;
                         setValue("total", total);
                         return new Intl.NumberFormat("en-US", {
                           style: "currency",
@@ -1308,6 +1347,8 @@ function CreateOrderDialog({
                     </span>
                   </div>
                 </div>
+                  );
+                })()}
               </div>
             </div>
             </div>

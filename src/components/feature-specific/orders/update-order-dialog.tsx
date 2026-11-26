@@ -50,7 +50,12 @@ import {
   getYalidinePricing,
 } from "@/services/order-service";
 import { updateWooCommerceOrder } from "@/services/woocommerce-service";
+import { DjezzyStudentDiscountControl } from "@/components/feature-specific/djezzy/djezzy-student-discount-control";
 import { CarrierRadioGroup } from "@/components/feature-specific/orders/carrier-radio-group";
+import {
+  computeDjezzyDiscount,
+  computeOrderNonPromoSubtotal,
+} from "@/utils/djezzy-pricing";
 import { algerCities, cities } from "@/utils/algeria-cities";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -120,6 +125,7 @@ export interface UpdateWooOrderSchema {
   shipping?: UpdateWooShippingSchema;
   ship_from_franchise?: boolean;
   franchise_id?: number;
+  apply_djezzy_discount?: boolean;
 }
 
 // --- Utility: Map form state to API payload ---
@@ -177,6 +183,7 @@ function mapFormToApiPayload(form: any): UpdateWooOrderSchema {
     taken_by_id: form.taken_by_id,
     ship_from_franchise: form.ship_from_franchise,
     franchise_id: form.franchise_id,
+    apply_djezzy_discount: form.apply_djezzy_discount,
     total: form.total !== undefined ? String(form.total) : undefined,
     order_items,
     shipping,
@@ -322,6 +329,20 @@ export default function UpdateOrderDialog({
       c.key === order.shipping_city
   );
 
+  const initialOrderDjezzyDiscount = order.is_djezzy_student
+    ? computeDjezzyDiscount(
+        (order.confirmed_order_items || []).reduce((sum, it) => {
+          const p = it.product;
+          if (!p || (p.promo_price != null && p.promo_price > 0)) return sum;
+          return sum + (p.price || 0) * (it.quantity || 0);
+        }, 0)
+      ).discount
+    : 0;
+  const initialManualDiscount = Math.max(
+    0,
+    ((order as any).discount || 0) - initialOrderDjezzyDiscount
+  );
+
   // --- Form Setup ---
   const methods = useForm<any>({
     defaultValues: {
@@ -343,7 +364,8 @@ export default function UpdateOrderDialog({
       customer_phone_2: order.customer_phone_2,
       order_items: order.confirmed_order_items || [],
       total: Number(order.total),
-      discount: (order as any).discount || 0,
+      discount: initialManualDiscount,
+      apply_djezzy_discount: Boolean(order.is_djezzy_student),
       taken_by_id: order.taken_by_id ?? undefined,
       shipping_provider: order.woo_shipping?.shipping_provider || "yalidine",
       delivery_type: order.woo_shipping?.delivery_type || "home",
@@ -474,7 +496,8 @@ export default function UpdateOrderDialog({
         },
         order_items: order.confirmed_order_items || order.line_items || [],
         total: Number(order.total),
-        discount: (order as any).discount || 0,
+        discount: initialManualDiscount,
+        apply_djezzy_discount: Boolean(order.is_djezzy_student),
         taken_by_id: order.taken_by_id ?? undefined,
         shipping_provider: order.woo_shipping?.shipping_provider || "yalidine",
         delivery_type: order.woo_shipping?.delivery_type || "home",
@@ -571,6 +594,7 @@ export default function UpdateOrderDialog({
             <SummarySection
               allVariants={allVariants}
               getVariantCost={getVariantCost}
+              inventoryData={inventoryData}
             />
             {errors && (
               <div className="text-red-500 text-sm">{errors.root?.message}</div>
@@ -1131,28 +1155,51 @@ function OrderItemsSection({
 
 function SummarySection({
   getVariantCost,
+  inventoryData,
 }: {
   allVariants: any[];
   getVariantCost: (variantId: number) => number;
+  inventoryData?: any;
 }) {
   const { control, watch, setValue } = useFormContext();
   const orderItems = watch("order_items") || [];
   const discount = watch("discount") || 0;
   const secondDeliveryCost = watch("second_delivery_cost") || 0;
+  const applyDjezzy = Boolean(watch("apply_djezzy_discount"));
+  const customerPhone = watch("customer_phone") || watch("shipping.phone_number") || "";
+  const customerPhone2 = watch("customer_phone_2") || "";
+
+  const nonPromoSubtotal = computeOrderNonPromoSubtotal(
+    orderItems,
+    (variantId) =>
+      inventoryData?.data?.items?.find(
+        (i: any) => i.product_variant_id === variantId
+      )?.product
+  );
+  const djezzyDiscount = applyDjezzy
+    ? computeDjezzyDiscount(nonPromoSubtotal).discount
+    : 0;
 
   const productsTotal = orderItems.reduce(
     (sum: number, item: any) =>
       sum + getVariantCost(item.product_variant_id) * (item.quantity || 1),
     0
   );
-  const total = productsTotal + secondDeliveryCost - discount;
+  const total = productsTotal + secondDeliveryCost - discount - djezzyDiscount;
 
   useEffect(() => {
     setValue("total", total);
-  }, [productsTotal, secondDeliveryCost, discount, total, setValue]);
+  }, [productsTotal, secondDeliveryCost, discount, djezzyDiscount, total, setValue]);
 
   return (
     <section className="mt-4 p-4 bg-muted/40 rounded flex flex-col gap-2">
+      <DjezzyStudentDiscountControl
+        phone={customerPhone}
+        secondaryPhone={customerPhone2}
+        nonPromoSubtotal={nonPromoSubtotal}
+        applied={applyDjezzy}
+        onAppliedChange={(val) => setValue("apply_djezzy_discount", val)}
+      />
       <div className="flex justify-between items-center">
         <span className="font-semibold">Products Total</span>
         <span className="font-semibold">
@@ -1171,6 +1218,17 @@ function SummarySection({
           }).format(secondDeliveryCost)}
         </span>
       </div>
+      {applyDjezzy && djezzyDiscount > 0 && (
+        <div className="flex justify-between items-center text-emerald-600 font-medium">
+          <span>Djezzy Student (-30%)</span>
+          <span>
+            -{new Intl.NumberFormat("en-US", {
+              style: "currency",
+              currency: "DZD",
+            }).format(djezzyDiscount)}
+          </span>
+        </div>
+      )}
       <div className="flex justify-between items-center">
         <span>Discount</span>
         <FormField

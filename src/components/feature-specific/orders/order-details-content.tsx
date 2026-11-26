@@ -75,7 +75,16 @@ export default function OrderDetailsContent({ order }: { order: WooOrder }) {
           <Field label="Order ID">{order.id}</Field>
           <Field label="Woo ID">{order.woo_id || "—"}</Field>
           <Field label="Amount">{order.amount ?? "—"}</Field>
-          <Field label="Discount">{order.discount || 0}</Field>
+          <Field label="Discount">
+            <span className="inline-flex items-center gap-1.5 flex-wrap">
+              <span>{order.discount || 0}</span>
+              {order.is_djezzy_student && (
+                <Badge className="bg-emerald-600 text-white text-[10px] px-1.5 py-0">
+                  Djezzy Student (-30%)
+                </Badge>
+              )}
+            </span>
+          </Field>
           <Field label="Payment">{order.payment_method_title || order.payment_method || "—"}</Field>
           <Field label="Exchange">{order.is_exchange ? "Yes" : "No"}</Field>
           <Field label="Created">{formatDate(order.date_created)}</Field>
