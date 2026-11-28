@@ -1374,7 +1374,7 @@ export const getDownloadedYalidineParcelLabels = async (
   return response.json();
 };
 
-export const retryNoestParcelLabel = async (
+export const retryParcelLabel = async (
   labelId: number,
   companyId: number
 ): Promise<APIResponse<YalidineParcelLabel>> => {
@@ -1389,7 +1389,26 @@ export const retryNoestParcelLabel = async (
   );
   if (!response.ok) {
     const errorData = await response.json();
-    throw new Error(errorData.error?.description || errorData.message || "Failed to fetch NOEST label");
+    throw new Error(errorData.error?.description || errorData.message || "Failed to retry label upload");
+  }
+  return response.json();
+};
+
+export const retryPendingParcelLabels = async (
+  companyId: number
+): Promise<APIResponse<{ queued: number }>> => {
+  const response = await fetch(
+    `${baseUrl}/woocommerce/yalidine-parcel-labels/retry-pending?company_id=${companyId}`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + authToken(),
+      },
+    }
+  );
+  if (!response.ok) {
+    const errorData = await response.json();
+    throw new Error(errorData.error?.description || errorData.message || "Failed to restart pending uploads");
   }
   return response.json();
 };

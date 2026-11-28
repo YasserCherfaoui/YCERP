@@ -19,7 +19,8 @@ import {
   getDownloadedYalidineParcelLabels,
   getPendingYalidineParcelLabels,
   mergeYalidineParcelLabels,
-  retryNoestParcelLabel,
+  retryParcelLabel,
+  retryPendingParcelLabels,
 } from "@/services/woocommerce-service";
 import { carrierChipClass, carrierLabel } from "@/utils/shipping-provider";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -161,14 +162,14 @@ export default function YalidineLabelsDrawer({
   });
 
   const retryMutation = useMutation({
-    mutationFn: (labelId: number) => retryNoestParcelLabel(labelId, companyId),
+    mutationFn: (labelId: number) => retryParcelLabel(labelId, companyId),
     onSuccess: () => {
-      toast({ title: "NOEST label fetched", description: "The slip is ready to download." });
+      toast({ title: "Label uploaded", description: "The slip is ready to download." });
       invalidate();
     },
     onError: (err: Error) => {
       toast({
-        title: "NOEST label could not be fetched",
+        title: "Label upload failed",
         description: err.message,
         variant: "destructive",
       });
@@ -176,7 +177,30 @@ export default function YalidineLabelsDrawer({
     },
   });
 
-  const busy = downloadOneMutation.isPending || mergeMutation.isPending || retryMutation.isPending;
+  const retryPendingMutation = useMutation({
+    mutationFn: () => retryPendingParcelLabels(companyId),
+    onSuccess: (res) => {
+      const queued = res.data?.queued ?? 0;
+      toast({
+        title: queued > 0 ? `Restarted upload for ${queued} label${queued === 1 ? "" : "s"}` : "No pending uploads",
+        description: queued > 0 ? "Labels will update automatically as they finish." : undefined,
+      });
+      invalidate();
+    },
+    onError: (err: Error) => {
+      toast({
+        title: "Could not restart uploads",
+        description: err.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const busy =
+    downloadOneMutation.isPending ||
+    mergeMutation.isPending ||
+    retryMutation.isPending ||
+    retryPendingMutation.isPending;
 
   const toggleId = (
     set: Set<number>,
@@ -193,6 +217,7 @@ export default function YalidineLabelsDrawer({
   const readyPendingIds = labels
     .filter((l) => l.status === "ready")
     .map((l) => l.id);
+  const uploadingCount = labels.filter((l) => l.status === "pending_upload").length;
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -237,6 +262,28 @@ export default function YalidineLabelsDrawer({
             value="pending"
             className="mt-3 flex min-h-0 flex-1 flex-col data-[state=inactive]:hidden"
           >
+            {uploadingCount > 0 && (
+              <div className="mb-3 flex items-center justify-between gap-2 rounded-md border border-amber-300/70 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-800/70 dark:bg-amber-950/40 dark:text-amber-100">
+                <span>
+                  {uploadingCount} label{uploadingCount === 1 ? "" : "s"} uploading…
+                </span>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="h-7 border-amber-300 bg-background text-amber-900 hover:bg-amber-100 dark:border-amber-700 dark:text-amber-100 dark:hover:bg-amber-900/50"
+                  disabled={busy}
+                  onClick={() => retryPendingMutation.mutate()}
+                >
+                  {retryPendingMutation.isPending ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <RefreshCcw className="h-3.5 w-3.5" />
+                  )}
+                  Restart uploading
+                </Button>
+              </div>
+            )}
             <div className="flex-1 space-y-3 overflow-y-auto pr-1">
               {pendingLoading ? (
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -294,7 +341,7 @@ export default function YalidineLabelsDrawer({
                           </p>
                         )}
                         <div className="mt-2 flex flex-wrap gap-2">
-                        {label.carrier === "noest" && label.status === "failed" && (
+                        {(label.status === "failed" || label.status === "pending_upload") && (
                           <Button
                             size="sm"
                             variant="outline"
@@ -307,7 +354,7 @@ export default function YalidineLabelsDrawer({
                             ) : (
                               <RefreshCcw className="h-4 w-4" />
                             )}
-                            Fetch again
+                            {label.status === "pending_upload" ? "Retry upload" : "Fetch again"}
                           </Button>
                         )}
                         <Button
