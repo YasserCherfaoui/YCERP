@@ -72,7 +72,7 @@ export default function CompanyMissingVariantsBody({
   onSelectionChange,
   onCreateExitBill,
   canCreateExitBill = false,
-}:) {
+}: CompanyMissingVariantsBodyProps) {
   const companyFromStore = useSelector((state: RootState) => state.company.company);
   const userCompany = useSelector((state: RootState) => state.user.company);
   const { pathname } = useLocation();
