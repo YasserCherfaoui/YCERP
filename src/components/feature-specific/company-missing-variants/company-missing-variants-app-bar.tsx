@@ -17,19 +17,18 @@ interface CompanyMissingVariantsAppBarProps {
   isMutationPending?: boolean;
 }
 
-export default function CompanyMissingVariantsAppBar({ 
-  onCreateExitBill, 
+export default function CompanyMissingVariantsAppBar({
+  onCreateExitBill,
   onCreateAdditionalItemsExitBill,
-  selectedCount, 
+  selectedCount,
   selectedFranchiseId,
-  isMutationPending = false
+  isMutationPending = false,
 }: CompanyMissingVariantsAppBarProps) {
-  let company = useSelector((state: RootState) => state.company.company);
+  const companyFromStore = useSelector((state: RootState) => state.company.company);
+  const userCompany = useSelector((state: RootState) => state.user.company);
   const { pathname } = useLocation();
   const isModerator = pathname.includes("moderator");
-  if (isModerator) {
-    company = useSelector((state: RootState) => state.user.company);
-  }
+  const company = isModerator ? userCompany : companyFromStore;
 
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -57,57 +56,67 @@ export default function CompanyMissingVariantsAppBar({
       });
     },
   });
-  
+
   if (!company) return null;
 
-  const canCreateExitBill = selectedCount > 0 && selectedFranchiseId;
+  const canCreateExitBill = selectedCount > 0 && Boolean(selectedFranchiseId);
   const anyPending = isMutationPending || isAutomationPending;
 
   return (
-    <div className="flex justify-between items-center">
-      <div className="flex gap-2 items-center text-xl">
+    <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex min-w-0 items-start gap-3">
         <AppBarBackButton destination="Menu" />
-        {company.company_name} &gt; Missing Variants
+        <div className="min-w-0 space-y-1">
+          <p className="text-xs font-medium text-muted-foreground">{company.company_name}</p>
+          <h1 className="truncate text-2xl font-semibold tracking-tight sm:text-3xl">
+            Missing Variants
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Review franchise restock requests and create exit bills.
+          </p>
+        </div>
       </div>
-      
-      <div className="flex items-center gap-4">
+
+      <div className="flex flex-wrap items-center gap-2">
         {selectedCount > 0 && (
-          <Badge variant="secondary" className="text-sm">
+          <Badge variant="secondary" className="h-9 px-3 text-sm font-medium">
             {selectedCount} selected
           </Badge>
         )}
 
         {!isModerator && (
           <Button
+            type="button"
             onClick={() => runAutomation()}
             variant="outline"
-            className="flex items-center gap-2"
+            className="bg-background"
             disabled={anyPending}
           >
             <RefreshCw className={`h-4 w-4 ${isAutomationPending ? "animate-spin" : ""}`} />
             {isAutomationPending ? "Running..." : "Run Automation"}
           </Button>
         )}
-        
-        <Button 
+
+        <Button
+          type="button"
           onClick={onCreateAdditionalItemsExitBill}
           variant="outline"
-          className="flex items-center gap-2"
+          className="bg-background"
           disabled={anyPending}
         >
           <Plus className="h-4 w-4" />
           Add Items Only
         </Button>
-        
-        <Button 
+
+        <Button
+          type="button"
           onClick={onCreateExitBill}
           disabled={!canCreateExitBill || anyPending}
-          className="flex items-center gap-2"
         >
           <Package className="h-4 w-4" />
           Create Exit Bill
         </Button>
       </div>
-    </div>
+    </header>
   );
 }
