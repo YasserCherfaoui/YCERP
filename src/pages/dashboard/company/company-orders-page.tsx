@@ -466,11 +466,13 @@ export default function CompanyOrdersPage() {
           <h1 className="truncate text-lg font-bold sm:text-2xl">WooCommerce Orders</h1>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button disabled={isModerator} onClick={() => setShuffleOpen(true)}>
-            <ShuffleIcon className="h-4 w-4" />
-            <span className="sm:hidden">Shuffle</span>
-            <span className="hidden sm:inline">Shuffle Orders</span>
-          </Button>
+          {!isModerator && (
+            <Button onClick={() => setShuffleOpen(true)}>
+              <ShuffleIcon className="h-4 w-4" />
+              <span className="sm:hidden">Shuffle</span>
+              <span className="hidden sm:inline">Shuffle Orders</span>
+            </Button>
+          )}
           <Button
             onClick={() => refreshWooCommerceStatusMutation()}
             disabled={refreshWooCommerceStatusLoading}
@@ -539,14 +541,16 @@ export default function CompanyOrdersPage() {
               <span className="hidden sm:inline">Deleted Yalidine Parcel</span>
             </Button>
           )}
-          <Button
-            onClick={() => setAssignOpen(true)}
-            disabled={isModerator || selectedRows.length === 0}
-          >
-            <UserIcon className="h-4 w-4" />
-            <span className="sm:hidden">Assign</span>
-            <span className="hidden sm:inline">Assign Orders</span>
-          </Button>
+          {!isModerator && (
+            <Button
+              onClick={() => setAssignOpen(true)}
+              disabled={selectedRows.length === 0}
+            >
+              <UserIcon className="h-4 w-4" />
+              <span className="sm:hidden">Assign</span>
+              <span className="hidden sm:inline">Assign Orders</span>
+            </Button>
+          )}
           <Button
             onClick={() => setBulkDialogOpen(true)}
             disabled={selectedRows.length === 0}
@@ -556,7 +560,7 @@ export default function CompanyOrdersPage() {
           <Button variant="default" onClick={() => setCreateOrderOpen(true)}>
             + Create Order
           </Button>
-          <CreateRandomOrdersDevButton companyId={company.ID} />
+          {!isModerator && <CreateRandomOrdersDevButton companyId={company.ID} />}
           {!isModerator && (
             <Button
               variant="secondary"

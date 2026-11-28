@@ -1,4 +1,5 @@
 import { RootState } from "@/app/store";
+import { DjezzyStudentDiscountControl } from "@/components/feature-specific/djezzy/djezzy-student-discount-control";
 import { PairableCombinableProductIcons } from "@/components/feature-specific/products/pairable-combinable-product-icons";
 import { SaleLinePackBadge } from "@/components/feature-specific/products/sale-line-pack-badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -42,6 +43,10 @@ import {
 } from "@/services/franchise-service";
 import { fulfillVariantDeposit } from "@/services/variant-deposits-service";
 import { listProductPacks } from "@/services/product-service";
+import {
+  computeDjezzyDiscount,
+  computeFranchiseNonPromoSubtotal,
+} from "@/utils/djezzy-pricing";
 import {
   bogoEligibleForFranchiseSale,
   combinableEligibleForFranchiseSale,
@@ -101,6 +106,7 @@ export default function AddFranchiseSaleDialog(props?: AddFranchiseSaleDialogPro
       sale_type: "franchise",
       phone_number: "",
       rating: undefined,
+      apply_djezzy_discount: false,
     },
   });
   const { data: inventory } = useQuery({
@@ -287,11 +293,13 @@ export default function AddFranchiseSaleDialog(props?: AddFranchiseSaleDialogPro
       discount: number;
       rating?: number;
       phone_number?: string;
+      apply_djezzy_discount?: boolean;
     }) =>
       fulfillVariantDeposit(payload.depositId, {
         discount: payload.discount,
         rating: payload.rating,
         phone_number: payload.phone_number,
+        apply_djezzy_discount: payload.apply_djezzy_discount,
       }),
     onSuccess: () => {
       setOpen(false);
@@ -321,8 +329,9 @@ export default function AddFranchiseSaleDialog(props?: AddFranchiseSaleDialogPro
       fulfillDepositMutation({
         depositId: initialFromDeposit.depositId,
         discount: Math.max(0, data.discount ?? 0),
-        rating: data.rating,
+        rating: data.rating ?? undefined,
         phone_number,
+        apply_djezzy_discount: Boolean(data.apply_djezzy_discount),
       });
       return;
     }
@@ -622,8 +631,19 @@ export default function AddFranchiseSaleDialog(props?: AddFranchiseSaleDialogPro
                 franchise,
                 activePacks
               );
+              const applyDjezzy = Boolean(form.watch("apply_djezzy_discount"));
+              const nonPromoSubtotal = computeFranchiseNonPromoSubtotal(
+                saleItems,
+                invItems,
+                franchise,
+                activePacks
+              );
+              const djezzyDiscount = applyDjezzy
+                ? computeDjezzyDiscount(nonPromoSubtotal).discount
+                : 0;
               const subtotalAmount = cart.subtotal;
-              const netTotal = subtotalAmount - form.watch("discount");
+              const netTotal =
+                subtotalAmount - (form.watch("discount") || 0) - djezzyDiscount;
               const formatMoney = (v: number) =>
                 new Intl.NumberFormat("en-DZ", {
                   style: "currency",
@@ -631,22 +651,42 @@ export default function AddFranchiseSaleDialog(props?: AddFranchiseSaleDialogPro
                 }).format(v);
 
               return (
-                <div className="grid grid-cols-2 gap-2 w-fit self-end">
-                  <div className="text-lg">Amount: </div>
-                  <span className="text-lg font-bold">
-                    {formatMoney(subtotalAmount)}
-                  </span>
+                <>
+                  <DjezzyStudentDiscountControl
+                    phone={form.watch("phone_number")}
+                    nonPromoSubtotal={nonPromoSubtotal}
+                    applied={applyDjezzy}
+                    onAppliedChange={(val) =>
+                      form.setValue("apply_djezzy_discount", val)
+                    }
+                  />
+                  <div className="grid grid-cols-2 gap-2 w-fit self-end">
+                    <div className="text-lg">Amount: </div>
+                    <span className="text-lg font-bold">
+                      {formatMoney(subtotalAmount)}
+                    </span>
 
-                  {initialFromDeposit && (
-                    <>
-                      <div className="text-lg text-muted-foreground">Deposit:</div>
-                      <span className="text-lg font-medium text-muted-foreground">
-                        {formatMoney(initialFromDeposit.deposit.amount_paid)}
-                      </span>
-                    </>
-                  )}
+                    {initialFromDeposit && (
+                      <>
+                        <div className="text-lg text-muted-foreground">Deposit:</div>
+                        <span className="text-lg font-medium text-muted-foreground">
+                          {formatMoney(initialFromDeposit.deposit.amount_paid)}
+                        </span>
+                      </>
+                    )}
 
-                  <div className="flex gap-2 items-center text-lg">Discount:</div>
+                    {applyDjezzy && djezzyDiscount > 0 && (
+                      <>
+                        <div className="text-sm text-emerald-600 font-medium">
+                          Djezzy Student (-30%):
+                        </div>
+                        <span className="text-sm font-semibold text-emerald-600">
+                          -{formatMoney(djezzyDiscount)}
+                        </span>
+                      </>
+                    )}
+
+                    <div className="flex gap-2 items-center text-lg">Discount:</div>
                   <FormField
                     name={`discount`}
                     control={form.control}
@@ -672,9 +712,10 @@ export default function AddFranchiseSaleDialog(props?: AddFranchiseSaleDialogPro
                   />
                   <div className="text-lg">Total:</div>
                   <span className="text-lg font-bold">
-                    {formatMoney(netTotal)}
+                    {formatMoney(Math.max(0, netTotal))}
                   </span>
                 </div>
+                </>
               );
             })()}
           </Form>

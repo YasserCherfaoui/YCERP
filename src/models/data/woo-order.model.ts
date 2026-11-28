@@ -55,6 +55,7 @@ export interface WooOrder {
   franchise_id?: number | null;
   franchise?: Franchise | null;
   discount?: number;
+  is_djezzy_student?: boolean;
   is_exchange?: boolean;
   return?: any | null;
   commission?: any | null;

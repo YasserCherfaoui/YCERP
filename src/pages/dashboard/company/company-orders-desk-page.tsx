@@ -917,28 +917,28 @@ export default function CompanyOrdersDeskPage() {
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline" type="button" className="bg-background">
-                <MoreHorizontal />
-                More
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-52">
-              <DropdownMenuItem disabled={isModerator} onSelect={() => setShuffleOpen(true)}>
-                Shuffle orders
-              </DropdownMenuItem>
-              {!isModerator && (
+          {!isModerator && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" type="button" className="bg-background">
+                  <MoreHorizontal />
+                  More
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-52">
+                <DropdownMenuItem onSelect={() => setShuffleOpen(true)}>
+                  Shuffle orders
+                </DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => setImportCSVOpen(true)}>
                   <Upload />
                   Import CSV
                 </DropdownMenuItem>
-              )}
-              <div className="px-2 py-1.5">
-                <CreateRandomOrdersDevButton companyId={company.ID} />
-              </div>
-            </DropdownMenuContent>
-          </DropdownMenu>
+                <div className="px-2 py-1.5">
+                  <CreateRandomOrdersDevButton companyId={company.ID} />
+                </div>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
           <Button type="button" onClick={() => setCreateOrderOpen(true)}>
             <Plus />
             Create order
@@ -1310,17 +1310,18 @@ export default function CompanyOrdersDeskPage() {
         {selectedRows.length > 0 ? (
           <>
             <span className="px-1 text-sm font-medium">{selectedRows.length} selected</span>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              className={actionTone.assign}
-              disabled={isModerator}
-              onClick={() => setAssignOpen(true)}
-            >
-              <UserRound />
-              Assign
-            </Button>
+            {!isModerator && (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className={actionTone.assign}
+                onClick={() => setAssignOpen(true)}
+              >
+                <UserRound />
+                Assign
+              </Button>
+            )}
             <Button type="button" size="sm" variant="outline" className={actionTone.bulk} onClick={() => setBulkDialogOpen(true)}>
               <Layers />
               Bulk

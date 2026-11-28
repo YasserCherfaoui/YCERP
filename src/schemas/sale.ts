@@ -19,6 +19,7 @@ export const createSaleSchema = z.object({
     sale_type: z.string(),
     phone_number: z.string().optional(),
     rating: z.number().min(1).max(5).optional().nullable(),
+    apply_djezzy_discount: z.boolean().optional().default(false),
 })
 
 export type CreateSaleSchema = z.infer<typeof createSaleSchema>;

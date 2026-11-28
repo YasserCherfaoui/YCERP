@@ -85,7 +85,12 @@ export const updateVariantDeposit = async (
 /** Franchise admin: fulfill deposit by creating a sale */
 export const fulfillVariantDeposit = async (
   id: number,
-  body?: { discount?: number; rating?: number; phone_number?: string }
+  body?: {
+    discount?: number;
+    rating?: number;
+    phone_number?: string;
+    apply_djezzy_discount?: boolean;
+  }
 ): Promise<
   APIResponse<{ deposit: VariantDeposit; sale: { id: number; total: number } }>
 > => {
@@ -98,6 +103,9 @@ export const fulfillVariantDeposit = async (
         discount: body?.discount ?? 0,
         ...(body?.rating != null ? { rating: body.rating } : {}),
         ...(body?.phone_number ? { phone_number: body.phone_number } : {}),
+        ...(body?.apply_djezzy_discount
+          ? { apply_djezzy_discount: true }
+          : {}),
       }),
     }
   );

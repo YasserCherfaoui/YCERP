@@ -1,3 +1,4 @@
+import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import {
     Dialog,
@@ -85,8 +86,15 @@ export default function ({ sale }: Props) {
                   }).format(sale.amount)}
                 </span>
               </div>
-              <div className="flex justify-between">
-                <span>Discount</span>
+              <div className="flex justify-between items-center gap-2">
+                <span className="inline-flex items-center gap-1.5">
+                  <span>Discount</span>
+                  {sale.is_djezzy_student && (
+                    <Badge className="bg-emerald-600 text-white text-[10px] px-1.5 py-0">
+                      Djezzy Student (-30%)
+                    </Badge>
+                  )}
+                </span>
                 <span>
                   {new Intl.NumberFormat("en-DZ", {
                     style: "currency",

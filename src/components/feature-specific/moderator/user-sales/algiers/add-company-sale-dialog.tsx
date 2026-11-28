@@ -1,4 +1,5 @@
 import { RootState } from "@/app/store";
+import { DjezzyStudentDiscountControl } from "@/components/feature-specific/djezzy/djezzy-student-discount-control";
 import { PairableCombinableProductIcons } from "@/components/feature-specific/products/pairable-combinable-product-icons";
 import { SaleLinePackBadge } from "@/components/feature-specific/products/sale-line-pack-badge";
 import { Badge } from "@/components/ui/badge";
@@ -34,6 +35,10 @@ import { CreateSaleSchema, createSaleSchema } from "@/schemas/sale";
 import { getCompanyInventory } from "@/services/inventory-service";
 import { listProductPacks } from "@/services/product-service";
 import { createCompanySale } from "@/services/sale-service";
+import {
+  computeCompanyNonPromoSubtotal,
+  computeDjezzyDiscount,
+} from "@/utils/djezzy-pricing";
 import { computeCompanyCartTotals } from "@/utils/pricing-utils";
 import { processSaleBarcode } from "@/utils/process-sale-barcodes";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -57,6 +62,8 @@ export default function () {
       sale_items: [],
       discount: 0,
       sale_type: "algiers",
+      phone_number: "",
+      apply_djezzy_discount: false,
     },
   });
 
@@ -326,14 +333,45 @@ export default function () {
               </Table>
             </ScrollArea>
 
+            <div className="flex gap-2 items-center text-lg">Phone Number:</div>
+            <FormField
+              name="phone_number"
+              control={form.control}
+              render={({ field }) => (
+                <FormItem>
+                  <FormControl>
+                    <Input
+                      {...field}
+                      value={field.value ?? ""}
+                      onChange={(e) => {
+                        form.setValue("phone_number", e.target.value);
+                      }}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
             {(() => {
+              const invItems = inventory?.data?.items ?? [];
               const cart = computeCompanyCartTotals(
                 saleItems,
-                inventory?.data?.items ?? [],
+                invItems,
                 activePacks
               );
+              const applyDjezzy = Boolean(form.watch("apply_djezzy_discount"));
+              const nonPromoSubtotal = computeCompanyNonPromoSubtotal(
+                saleItems,
+                invItems,
+                activePacks
+              );
+              const djezzyDiscount = applyDjezzy
+                ? computeDjezzyDiscount(nonPromoSubtotal).discount
+                : 0;
               const subtotalAmount = cart.subtotal;
-              const netTotal = subtotalAmount - form.watch("discount");
+              const netTotal =
+                subtotalAmount - (form.watch("discount") || 0) - djezzyDiscount;
               const formatMoney = (v: number) =>
                 new Intl.NumberFormat("en-DZ", {
                   style: "currency",
@@ -341,12 +379,32 @@ export default function () {
                 }).format(v);
 
               return (
-                <div className="grid grid-cols-2 gap-2 w-fit self-end">
-                  <div className="text-lg">Amount: </div>
-                  <span className="text-lg font-bold">
-                    {formatMoney(subtotalAmount)}
-                  </span>
-                  <div className="flex gap-2 items-center text-lg">Discount:</div>
+                <>
+                  <DjezzyStudentDiscountControl
+                    phone={form.watch("phone_number")}
+                    nonPromoSubtotal={nonPromoSubtotal}
+                    applied={applyDjezzy}
+                    onAppliedChange={(val) =>
+                      form.setValue("apply_djezzy_discount", val)
+                    }
+                  />
+                  <div className="grid grid-cols-2 gap-2 w-fit self-end">
+                    <div className="text-lg">Amount: </div>
+                    <span className="text-lg font-bold">
+                      {formatMoney(subtotalAmount)}
+                    </span>
+
+                    {applyDjezzy && djezzyDiscount > 0 && (
+                      <>
+                        <div className="text-sm text-emerald-600 font-medium">
+                          Djezzy Student (-30%):
+                        </div>
+                        <span className="text-sm font-semibold text-emerald-600">
+                          -{formatMoney(djezzyDiscount)}
+                        </span>
+                      </>
+                    )}
+                    <div className="flex gap-2 items-center text-lg">Discount:</div>
                   <FormField
                     name={`discount`}
                     control={form.control}
@@ -372,9 +430,10 @@ export default function () {
                   />
                   <div className="text-lg">Total:</div>
                   <span className="text-lg font-bold">
-                    {formatMoney(netTotal)}
+                    {formatMoney(Math.max(0, netTotal))}
                   </span>
                 </div>
+                </>
               );
             })()}
           </Form>

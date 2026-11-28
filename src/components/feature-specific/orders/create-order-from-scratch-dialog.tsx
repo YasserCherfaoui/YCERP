@@ -1,5 +1,10 @@
 import { RootState } from "@/app/store";
 import { ProductVariantCombobox } from "@/components/feature-specific/company-products/product-variant-combobox";
+import { DjezzyStudentDiscountControl } from "@/components/feature-specific/djezzy/djezzy-student-discount-control";
+import {
+  computeDjezzyDiscount,
+  computeOrderNonPromoSubtotal,
+} from "@/utils/djezzy-pricing";
 import { Button } from "@/components/ui/button";
 import { Combobox } from "@/components/ui/combobox-standalone";
 import {
@@ -1248,109 +1253,147 @@ function CreateOrderFromScratchDialog({
                 </div>
                 {/* Summary area below the table */}
                 <div className="mt-4 p-4 bg-muted/40 rounded flex flex-col gap-2">
-                  <div className="flex justify-between items-center">
-                    <span className="font-semibold">Products Total</span>
-                    <span className="font-semibold">
-                      {new Intl.NumberFormat("en-US", {
-                        style: "currency",
-                        currency: "DZD",
-                      }).format(
-                        orderItems.reduce(
-                          (sum, item) =>
-                            sum +
-                            getVariantCost(item.product_variant_id) *
-                              item.quantity,
-                          0
-                        )
-                      )}
-                    </span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span>Delivery Fee</span>
-                    <FormField
-                      control={form.control}
-                      name="first_delivery_cost"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormControl>
-                            <input type="hidden" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="second_delivery_cost"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormControl>
-                            <input
-                              type="number"
-                              className="max-w-[120px] text-right border rounded px-2 py-1 bg-background"
-                              value={field.value}
-                              onChange={(e) => {
-                                userEditedSecondDelivery.current = true;
-                                field.onChange(Number(e.target.value));
-                              }}
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span>Discount</span>
-                    <FormField
-                      control={form.control}
-                      name="discount"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormControl>
-                            <Input
-                              type="number"
-                              min={0}
-                              {...field}
-                              onChange={(e) =>
-                                field.onChange(Number(e.target.value))
-                              }
-                              className="max-w-[120px] text-right"
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-                  <div className="flex justify-between items-center text-lg font-bold mt-2">
-                    <span>Total</span>
-                    <span>
-                      {(() => {
-                        let productsTotal = orderItems.reduce(
-                          (sum, item) =>
-                            sum +
-                            getVariantCost(item.product_variant_id) *
-                              item.quantity,
-                          0
-                        );
-                        // Use only the value of second_delivery_cost for the delivery part of the total
-                        const secondDeliveryCost = watch(
-                          "second_delivery_cost"
-                        );
-                        const total =
-                          productsTotal +
-                          (secondDeliveryCost || 0) -
-                          (discount || 0);
-                        setValue("total", total);
-                        return new Intl.NumberFormat("en-US", {
-                          style: "currency",
-                          currency: "DZD",
-                        }).format(Math.max(total, 0));
-                      })()}
-                      <input type="hidden" {...form.register("total")} />
-                    </span>
-                  </div>
+                  {(() => {
+                    const applyDjezzy = Boolean(watch("apply_djezzy_discount"));
+                    const nonPromoSubtotal = computeOrderNonPromoSubtotal(
+                      orderItems,
+                      (vid) =>
+                        inventoryData?.data?.items?.find(
+                          (i) => i.product_variant_id === vid
+                        )?.product
+                    );
+                    const djezzyDiscount = applyDjezzy
+                      ? computeDjezzyDiscount(nonPromoSubtotal).discount
+                      : 0;
+                    return (
+                      <>
+                        <DjezzyStudentDiscountControl
+                          phone={watch("shipping.phone_number")}
+                          secondaryPhone={watch("shipping.phone_number_2")}
+                          nonPromoSubtotal={nonPromoSubtotal}
+                          applied={applyDjezzy}
+                          onAppliedChange={(val) =>
+                            setValue("apply_djezzy_discount", val)
+                          }
+                        />
+                        <div className="flex justify-between items-center">
+                          <span className="font-semibold">Products Total</span>
+                          <span className="font-semibold">
+                            {new Intl.NumberFormat("en-US", {
+                              style: "currency",
+                              currency: "DZD",
+                            }).format(
+                              orderItems.reduce(
+                                (sum, item) =>
+                                  sum +
+                                  getVariantCost(item.product_variant_id) *
+                                    item.quantity,
+                                0
+                              )
+                            )}
+                          </span>
+                        </div>
+                        <div className="flex justify-between items-center">
+                          <span>Delivery Fee</span>
+                          <FormField
+                            control={form.control}
+                            name="first_delivery_cost"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormControl>
+                                  <input type="hidden" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          <FormField
+                            control={form.control}
+                            name="second_delivery_cost"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormControl>
+                                  <input
+                                    type="number"
+                                    className="max-w-[120px] text-right border rounded px-2 py-1 bg-background"
+                                    value={field.value}
+                                    onChange={(e) => {
+                                      userEditedSecondDelivery.current = true;
+                                      field.onChange(Number(e.target.value));
+                                    }}
+                                  />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                        </div>
+                        {applyDjezzy && djezzyDiscount > 0 && (
+                          <div className="flex justify-between items-center text-emerald-600 font-medium">
+                            <span>Djezzy Student (-30%)</span>
+                            <span>
+                              -{new Intl.NumberFormat("en-US", {
+                                style: "currency",
+                                currency: "DZD",
+                              }).format(djezzyDiscount)}
+                            </span>
+                          </div>
+                        )}
+                        <div className="flex justify-between items-center">
+                          <span>Discount</span>
+                          <FormField
+                            control={form.control}
+                            name="discount"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormControl>
+                                  <Input
+                                    type="number"
+                                    min={0}
+                                    {...field}
+                                    onChange={(e) =>
+                                      field.onChange(Number(e.target.value))
+                                    }
+                                    className="max-w-[120px] text-right"
+                                  />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                        </div>
+                        <div className="flex justify-between items-center text-lg font-bold mt-2">
+                          <span>Total</span>
+                          <span>
+                            {(() => {
+                              let productsTotal = orderItems.reduce(
+                                (sum, item) =>
+                                  sum +
+                                  getVariantCost(item.product_variant_id) *
+                                    item.quantity,
+                                0
+                              );
+                              // Use only the value of second_delivery_cost for the delivery part of the total
+                              const secondDeliveryCost = watch(
+                                "second_delivery_cost"
+                              );
+                              const total =
+                                productsTotal +
+                                (secondDeliveryCost || 0) -
+                                (discount || 0) -
+                                djezzyDiscount;
+                              setValue("total", total);
+                              return new Intl.NumberFormat("en-US", {
+                                style: "currency",
+                                currency: "DZD",
+                              }).format(Math.max(total, 0));
+                            })()}
+                            <input type="hidden" {...form.register("total")} />
+                          </span>
+                        </div>
+                      </>
+                    );
+                  })()}
                 </div>
               </div>
             </div>
