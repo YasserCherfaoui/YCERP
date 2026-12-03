@@ -5,6 +5,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Combobox } from "@/components/ui/combobox-standalone";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -24,7 +25,7 @@ import {
 } from "@/services/franchise-service";
 import { getYalidineWilayas } from "@/services/order-service";
 import { useQueries, useQuery } from "@tanstack/react-query";
-import { CheckCircle2, PackageOpen, Store, XCircle } from "lucide-react";
+import { CheckCircle2, Loader2, PackageOpen, RefreshCw, Store, XCircle } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import { UseFormReturn } from "react-hook-form";
 import { CreateOrderSchema } from "@/schemas/order";
@@ -239,11 +240,18 @@ export function FranchiseOrderFulfillmentSection({
     [availabilityByVariant, franchises, orderVariants]
   );
 
-  const { data: wilayas } = useQuery({
+  const {
+    data: wilayas,
+    isLoading: wilayasLoading,
+    isFetching: wilayasFetching,
+    isError: wilayasError,
+    refetch: refetchWilayas,
+  } = useQuery({
     queryKey: ["yalidine-wilayas"],
     queryFn: getYalidineWilayas,
     enabled: open && shipFromFranchise && shippingProvider === "yalidine",
     select: (res) => res.data?.data ?? [],
+    retry: false,
   });
 
   const fulfillingLocations = availabilityRows.filter(
@@ -363,25 +371,49 @@ export function FranchiseOrderFulfillmentSection({
       )}
 
       {shipFromFranchise && shippingProvider === "yalidine" && franchiseId && (
-        <Combobox
-          items={(wilayas ?? []).map((wilaya) => ({
-            value: String(wilaya.id),
-            label: wilaya.name,
-          }))}
-          value={
-            watch("shipping.from_wilaya_id")
-              ? String(watch("shipping.from_wilaya_id"))
-              : ""
-          }
-          onChange={(value) => {
-            const wilaya = wilayas?.find((w) => String(w.id) === value);
-            setValue("shipping.from_wilaya_id", Number(value));
-            setValue("shipping.from_wilaya_name", wilaya?.name ?? "");
-          }}
-          label="Delivery from wilaya"
-          placeholder="Select origin wilaya"
-          searchPlaceholder="Search wilaya..."
-        />
+        <div className="space-y-2">
+          <Combobox
+            items={(wilayas ?? []).map((wilaya) => ({
+              value: String(wilaya.id),
+              label: wilaya.name,
+            }))}
+            value={
+              watch("shipping.from_wilaya_id")
+                ? String(watch("shipping.from_wilaya_id"))
+                : ""
+            }
+            onChange={(value) => {
+              const wilaya = wilayas?.find((w) => String(w.id) === value);
+              setValue("shipping.from_wilaya_id", Number(value));
+              setValue("shipping.from_wilaya_name", wilaya?.name ?? "");
+            }}
+            label="Delivery from wilaya"
+            placeholder={wilayasLoading ? "Loading wilayas..." : "Select origin wilaya"}
+            searchPlaceholder="Search wilaya..."
+          />
+          {(wilayasError || (!wilayasLoading && (!wilayas || wilayas.length === 0))) && (
+            <div className="flex items-center justify-between gap-2 text-xs text-destructive">
+              <span>
+                {wilayasError ? "Failed to load wilayas." : "No wilayas loaded."}
+              </span>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-7 px-2 text-xs"
+                disabled={wilayasFetching}
+                onClick={() => refetchWilayas()}
+              >
+                {wilayasFetching ? (
+                  <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <RefreshCw className="mr-1 h-3.5 w-3.5" />
+                )}
+                Reload wilayas
+              </Button>
+            </div>
+          )}
+        </div>
       )}
     </div>
   );
