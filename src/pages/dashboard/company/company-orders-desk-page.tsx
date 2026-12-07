@@ -472,9 +472,18 @@ function CarrierEventCell({ order }: { order: WooOrder }) {
         )}
         onClick={() => setOpen(true)}
       >
-        {last
-          ? carrierStatusLabel(order.woo_shipping?.shipping_provider, last.status)
-          : "No carrier update"}
+        {last ? (
+          <div className="space-y-0.5">
+            <div>{carrierStatusLabel(order.woo_shipping?.shipping_provider, last.status)}</div>
+            {last.reason?.trim() && (
+              <div className="text-xs text-muted-foreground">
+                Reason: {last.reason}
+              </div>
+            )}
+          </div>
+        ) : (
+          "No carrier update"
+        )}
       </button>
       <OrderHistoryDialog order={order} open={open} setOpen={setOpen} />
     </>
@@ -507,7 +516,11 @@ function RowActions({ order }: { order: WooOrder }) {
   );
 }
 
-export default function CompanyOrdersDeskPage() {
+export default function CompanyOrdersDeskPage({
+  onSwitchView,
+}: {
+  onSwitchView?: () => void;
+}) {
   const isMobile = useIsMobile();
   const companyFromStore = useSelector((state: RootState) => state.company.company);
   const userCompany = useSelector((state: RootState) => state.user.company);
@@ -917,6 +930,16 @@ export default function CompanyOrdersDeskPage() {
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          {onSwitchView && (
+            <Button
+              type="button"
+              variant="outline"
+              className="bg-background"
+              onClick={onSwitchView}
+            >
+              Legacy view
+            </Button>
+          )}
           {!isModerator && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

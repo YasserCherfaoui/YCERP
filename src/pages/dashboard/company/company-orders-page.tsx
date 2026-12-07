@@ -76,7 +76,11 @@ import { useLocation } from "react-router-dom";
 import AssignOrdersDialog from "./AssignOrdersDialog";
 import ShuffleOrdersDialog from "./ShuffleOrdersDialog";
 
-export default function CompanyOrdersPage() {
+export default function CompanyOrdersPage({
+  onSwitchView,
+}: {
+  onSwitchView?: () => void;
+}) {
   const isMobile = useIsMobile();
   const companyFromStore = useSelector((state: RootState) => state.company.company);
   const userCompany = useSelector((state: RootState) => state.user.company);
@@ -463,6 +467,11 @@ export default function CompanyOrdersPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <AppBarBackButton destination="Menu" />
+          {onSwitchView && (
+            <Button type="button" variant="outline" onClick={onSwitchView}>
+              Modern view
+            </Button>
+          )}
           <h1 className="truncate text-lg font-bold sm:text-2xl">WooCommerce Orders</h1>
         </div>
         <div className="flex flex-wrap gap-2">

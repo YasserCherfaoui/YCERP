@@ -17,7 +17,7 @@ import { CenterListResponse } from "@/models/responses/yalidine.cache";
 import { CreateOrderSchema, ExchangeWooOrderSchema } from "@/schemas/order";
 import { AssignRequest, DeclareEmptyExchangeRequest, ShuffleRequest, UpdateWooCommerceOrderStatusRequest } from "@/schemas/woocommerce";
 
-const token = localStorage.getItem("token");
+const getAuthToken = () => localStorage.getItem("token") || "";
 export const getWooCommerceOrders = async (
     params: {
         _page: number;
@@ -58,7 +58,7 @@ export const getWooCommerceOrders = async (
         method: "GET",
         headers: {
             "Content-Type": "application/json",
-            "Authorization": "Bearer " + token,
+            "Authorization": "Bearer " + getAuthToken(),
         },
     });
     if (!response.ok) {
@@ -507,7 +507,7 @@ export const getWooCommerceOrder = async (orderID: number): Promise<APIResponse<
         method: "GET",
         headers: {
             "Content-Type": "application/json",
-            "Authorization": "Bearer " + token,
+            "Authorization": "Bearer " + getAuthToken(),
         },
     });
     if (!response.ok) {
@@ -522,7 +522,7 @@ export const cancelWooCommerceOrder = async (orderID: number): Promise<APIRespon
         method: "DELETE",
         headers: {
             "Content-Type": "application/json",
-            "Authorization": "Bearer " + token,
+            "Authorization": "Bearer " + getAuthToken(),
         },
     });
     if (!response.ok) {
@@ -538,7 +538,7 @@ export const assignWooCommerceOrder = async (request: AssignRequest): Promise<AP
         method: "POST",
         headers: {
             "Content-Type": "application/json",
-            "Authorization": "Bearer " + token,
+            "Authorization": "Bearer " + getAuthToken(),
         },
         body: JSON.stringify(request),
     });
@@ -555,7 +555,7 @@ export const shuffleWooCommerceOrders = async (request: ShuffleRequest): Promise
         method: "POST",
         headers: {
             "Content-Type": "application/json",
-            "Authorization": "Bearer " + token,
+            "Authorization": "Bearer " + getAuthToken(),
         },
         body: JSON.stringify(request),
     });
@@ -572,7 +572,7 @@ export const confirmWooCommerceOrder = async (request: CreateOrderSchema): Promi
         method: "POST",
         headers: {
             "Content-Type": "application/json",
-            "Authorization": "Bearer " + token,
+            "Authorization": "Bearer " + getAuthToken(),
         },
         body: JSON.stringify(request),
     });
@@ -589,7 +589,7 @@ export const confirmWooCommerceOrderFromScratch = async (request: CreateOrderSch
         method: "POST",
         headers: {
             "Content-Type": "application/json",
-            "Authorization": "Bearer " + token,
+            "Authorization": "Bearer " + getAuthToken(),
         },
         body: JSON.stringify(request),
     });
@@ -606,7 +606,7 @@ export const dispatchWooCommerceOrder = async (orderID: number): Promise<APIResp
         method: "POST",
         headers: {
             "Content-Type": "application/json",
-            "Authorization": "Bearer " + token,
+            "Authorization": "Bearer " + getAuthToken(),
         },
     });
     if (!response.ok) {
@@ -622,7 +622,7 @@ export const exportWooCommerceOrder = async (orderID: number): Promise<APIRespon
         method: "POST",
         headers: {
             "Content-Type": "application/json",
-            "Authorization": "Bearer " + token,
+            "Authorization": "Bearer " + getAuthToken(),
         },
         body: JSON.stringify({ order_ids: [orderID] }),
     });
@@ -639,7 +639,7 @@ export const dispatchWooCommerceOrders = async (orderIDs: number[]): Promise<API
         method: "POST",
         headers: {
             "Content-Type": "application/json",
-            "Authorization": "Bearer " + token,
+            "Authorization": "Bearer " + getAuthToken(),
         },
         body: JSON.stringify({ order_ids: orderIDs }),
     });
@@ -656,7 +656,7 @@ export const exportWooCommerceOrders = async (orderIDs: number[]): Promise<APIRe
         method: "POST",
         headers: {
             "Content-Type": "application/json",
-            "Authorization": "Bearer " + token,
+            "Authorization": "Bearer " + getAuthToken(),
         },
         body: JSON.stringify({ order_ids: orderIDs }),
     });
@@ -673,7 +673,7 @@ export const refreshWooCommerceStatus = async () => {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
-            "Authorization": "Bearer " + token,
+            "Authorization": "Bearer " + getAuthToken(),
         },
     });
     if (!response.ok) {
@@ -687,7 +687,7 @@ export const refreshWooCommerceStatus = async () => {
 export const getNoestStatuses = async (companyId: number): Promise<APIResponse<{ status: string; count: number }[]>> => {
     const response = await fetch(`${baseUrl}/woocommerce/noest/statuses?company_id=${companyId}`, {
         headers: {
-            "Authorization": "Bearer " + token,
+            "Authorization": "Bearer " + getAuthToken(),
         },
     });
     if (!response.ok) {
@@ -706,7 +706,7 @@ export const refreshNoestStatuses = async (companyId: number): Promise<APIRespon
         method: "POST",
         headers: {
             "Content-Type": "application/json",
-            "Authorization": "Bearer " + token,
+            "Authorization": "Bearer " + getAuthToken(),
         },
         body: JSON.stringify({ company_id: companyId }),
     });
@@ -728,7 +728,7 @@ export const syncDispatchingOrders = async (): Promise<APIResponse<{
         method: "POST",
         headers: {
             "Content-Type": "application/json",
-            "Authorization": "Bearer " + token,
+            "Authorization": "Bearer " + getAuthToken(),
         },
     });
     if (!response.ok) {
@@ -750,7 +750,7 @@ export const addOrderHistory = async (request: AddOrderHistoryRequest): Promise<
         method: "POST",
         headers: {
             "Content-Type": "application/json",
-            "Authorization": "Bearer " + token,
+            "Authorization": "Bearer " + getAuthToken(),
         },
         body: JSON.stringify(request),
     });
@@ -769,7 +769,7 @@ export const createOrdersFromCSV = async (file: File, company_id: number): Promi
   const response = await fetch(`${baseUrl}/woocommerce/create-from-csv/${company_id}`, {
     method: 'POST',
     headers: {
-      'Authorization': 'Bearer ' + token,
+      'Authorization': 'Bearer ' + getAuthToken(),
     },
     body: formData,
   });
@@ -790,7 +790,7 @@ export const updateWooCommerceOrder = async (request: UpdateWooOrderSchema): Pro
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "Authorization": "Bearer " + token,
+      "Authorization": "Bearer " + getAuthToken(),
     },
     body: JSON.stringify(request),
   });
@@ -810,7 +810,7 @@ export const printDeliveryEmployeeTable = async (request: {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "Authorization": "Bearer " + token,
+      "Authorization": "Bearer " + getAuthToken(),
     },
     body: JSON.stringify(request),
   });
@@ -845,7 +845,7 @@ export const getYalidineCenter = async (id:string): Promise<APIResponse<CenterLi
     method: "GET",
     headers: {
       "Content-Type": "application/json",
-      "Authorization": "Bearer " + token,
+      "Authorization": "Bearer " + getAuthToken(),
     },
   });
   if (!response.ok) {
@@ -865,7 +865,7 @@ export const exchangeWooCommerceOrder = async (request: ExchangeWooOrderSchema):
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "Authorization": "Bearer " + token,
+      "Authorization": "Bearer " + getAuthToken(),
     },
     body: JSON.stringify(request),
   });
@@ -889,7 +889,7 @@ export const updateWooCommerceOrderStatus = async (request: UpdateWooCommerceOrd
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "Authorization": "Bearer " + token,
+      "Authorization": "Bearer " + getAuthToken(),
     },
     body: JSON.stringify(request),
   });
@@ -961,7 +961,7 @@ export const declareEmptyExchange = async (request: DeclareEmptyExchangeRequest)
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "Authorization": "Bearer " + token,
+      "Authorization": "Bearer " + getAuthToken(),
     },
     body: JSON.stringify(request),
   });
