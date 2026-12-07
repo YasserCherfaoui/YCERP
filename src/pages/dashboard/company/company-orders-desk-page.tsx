@@ -516,7 +516,11 @@ function RowActions({ order }: { order: WooOrder }) {
   );
 }
 
-export default function CompanyOrdersDeskPage() {
+export default function CompanyOrdersDeskPage({
+  onSwitchView,
+}: {
+  onSwitchView?: () => void;
+}) {
   const isMobile = useIsMobile();
   const companyFromStore = useSelector((state: RootState) => state.company.company);
   const userCompany = useSelector((state: RootState) => state.user.company);
@@ -926,6 +930,16 @@ export default function CompanyOrdersDeskPage() {
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          {onSwitchView && (
+            <Button
+              type="button"
+              variant="outline"
+              className="bg-background"
+              onClick={onSwitchView}
+            >
+              Legacy view
+            </Button>
+          )}
           {!isModerator && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
