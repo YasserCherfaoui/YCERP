@@ -472,9 +472,18 @@ function CarrierEventCell({ order }: { order: WooOrder }) {
         )}
         onClick={() => setOpen(true)}
       >
-        {last
-          ? carrierStatusLabel(order.woo_shipping?.shipping_provider, last.status)
-          : "No carrier update"}
+        {last ? (
+          <div className="space-y-0.5">
+            <div>{carrierStatusLabel(order.woo_shipping?.shipping_provider, last.status)}</div>
+            {last.reason?.trim() && (
+              <div className="text-xs text-muted-foreground">
+                Reason: {last.reason}
+              </div>
+            )}
+          </div>
+        ) : (
+          "No carrier update"
+        )}
       </button>
       <OrderHistoryDialog order={order} open={open} setOpen={setOpen} />
     </>
