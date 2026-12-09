@@ -60,7 +60,7 @@ export default function ({ inventoryItemId, trigger }: Props) {
             </Button>
           )}
         </DialogTrigger>
-        <DialogContent className="w-fit ">
+        <DialogContent className="w-fit max-w-4xl">
           <DialogHeader>
             <DialogTitle>Transaction Logs</DialogTitle>
           </DialogHeader>
@@ -71,27 +71,28 @@ export default function ({ inventoryItemId, trigger }: Props) {
                 <TableHead>Qty Before</TableHead>
                 <TableHead>Qty Change</TableHead>
                 <TableHead>Qty After</TableHead>
+                <TableHead>Reason</TableHead>
                 <TableHead>Reference</TableHead>
                 <TableHead>Reference Type</TableHead>
               </TableHeader>
               <TableBody>
                 {isLoading && (
                   <TableRow>
-                    <TableCell colSpan={6} className="text-center text-muted-foreground">
+                    <TableCell colSpan={7} className="text-center text-muted-foreground">
                       <Loader2 className="mx-auto h-5 w-5 animate-spin" />
                     </TableCell>
                   </TableRow>
                 )}
                 {isError && (
                   <TableRow>
-                    <TableCell colSpan={6} className="text-center text-destructive">
+                    <TableCell colSpan={7} className="text-center text-destructive">
                       Failed to load transaction logs.
                     </TableCell>
                   </TableRow>
                 )}
                 {!isLoading && !isError && logs.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={6} className="text-center text-muted-foreground">
+                    <TableCell colSpan={7} className="text-center text-muted-foreground">
                       No transaction logs found.
                     </TableCell>
                   </TableRow>
@@ -111,6 +112,9 @@ export default function ({ inventoryItemId, trigger }: Props) {
                         <TableCell>{l.quantity_before}</TableCell>
                         <TableCell>{l.quantity_change}</TableCell>
                         <TableCell>{l.quantity_after}</TableCell>
+                        <TableCell className="max-w-[260px] whitespace-normal break-words">
+                          {l.comment || "—"}
+                        </TableCell>
                         <TableCell>
                           {l.reference_id ? (
                             <div className="flex items-center gap-2">

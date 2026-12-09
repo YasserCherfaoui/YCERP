@@ -16,6 +16,7 @@ import {
     FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { InventoryItem } from "@/models/data/inventory.model";
 import {
@@ -53,11 +54,12 @@ export default function UpdateInventoryItemDialog({
     resolver: zodResolver(updateInventoryItem),
     defaultValues: {
       quantity: inventoryItem.quantity,
+      comment: "",
     },
   });
 
   useEffect(() => {
-    form.reset({ quantity: inventoryItem.quantity });
+    form.reset({ quantity: inventoryItem.quantity, comment: "" });
   }, [inventoryItem.ID, inventoryItem.quantity, form]);
   const queryClient = useQueryClient();
   const { toast } = useToast();
@@ -116,6 +118,23 @@ export default function UpdateInventoryItemDialog({
                 <FormControl>
                   <Input type="number" {...field}
                   onChange={(e) => field.onChange(Number(e.target.value))}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="comment"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Reason</FormLabel>
+                <FormControl>
+                  <Textarea
+                    placeholder="Reason for updating quantity (optional)"
+                    {...field}
+                    value={field.value ?? ""}
                   />
                 </FormControl>
                 <FormMessage />
