@@ -98,19 +98,19 @@ export default function FranchiseShipFromStorePage() {
   };
 
   const shipmentsQuery = useQuery({
-    queryKey: ["franchise-ship-from-store"],
+    queryKey: ["franchise-ship-from-store", franchise?.ID],
     queryFn: listShipFromStoreFranchise,
     enabled: !!franchise,
   });
 
   const ordersQuery = useQuery({
-    queryKey: ["franchise-woo-orders"],
+    queryKey: ["franchise-woo-orders", franchise?.ID],
     queryFn: listFranchiseWooOrders,
     enabled: !!franchise,
   });
 
   const commissionsQuery = useQuery({
-    queryKey: ["franchise-commissions"],
+    queryKey: ["franchise-commissions", franchise?.ID],
     queryFn: listFranchiseCommissions,
     enabled: !!franchise,
   });

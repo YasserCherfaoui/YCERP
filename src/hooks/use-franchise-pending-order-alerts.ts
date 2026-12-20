@@ -31,8 +31,16 @@ interface FranchiseOrderPendingEvent {
   data: WooOrder;
 }
 
-function isPendingOrder(order: WooOrder | null | undefined): order is WooOrder {
-  return !!order && order.id > 0 && order.franchise_order_status === "pending";
+function isPendingOrder(
+  order: WooOrder | null | undefined,
+  franchiseId: number
+): order is WooOrder {
+  return (
+    !!order &&
+    order.id > 0 &&
+    order.franchise_id === franchiseId &&
+    order.franchise_order_status === "pending"
+  );
 }
 
 function orderSortKey(order: WooOrder): number {
@@ -43,14 +51,15 @@ function orderSortKey(order: WooOrder): number {
 
 function mergePendingQueue(
   prev: WooOrder[],
-  incoming: WooOrder[]
+  incoming: WooOrder[],
+  franchiseId: number
 ): WooOrder[] {
   const byId = new Map<number, WooOrder>();
   for (const o of prev) {
-    if (isPendingOrder(o)) byId.set(o.id, o);
+    if (isPendingOrder(o, franchiseId)) byId.set(o.id, o);
   }
   for (const o of incoming) {
-    if (isPendingOrder(o)) byId.set(o.id, o);
+    if (isPendingOrder(o, franchiseId)) byId.set(o.id, o);
   }
   return [...byId.values()].sort((a, b) => {
     const ka = orderSortKey(a);
@@ -60,10 +69,10 @@ function mergePendingQueue(
   });
 }
 
-async function fetchPendingOrders(): Promise<WooOrder[]> {
+async function fetchPendingOrders(franchiseId: number): Promise<WooOrder[]> {
   const res = await listFranchiseWooOrders();
   const rows = (res.data ?? []) as WooOrder[];
-  return rows.filter(isPendingOrder);
+  return rows.filter((o) => isPendingOrder(o, franchiseId));
 }
 
 /**
@@ -81,9 +90,13 @@ export function useFranchisePendingOrderAlerts(franchiseId: number | undefined) 
   const snoozeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wsRef = useRef<WebSocket | null>(null);
 
-  const enqueue = useCallback((orders: WooOrder[]) => {
-    setQueue((prev) => mergePendingQueue(prev, orders));
-  }, []);
+  const enqueue = useCallback(
+    (orders: WooOrder[]) => {
+      if (!franchiseId || franchiseId <= 0) return;
+      setQueue((prev) => mergePendingQueue(prev, orders, franchiseId));
+    },
+    [franchiseId]
+  );
 
   const dismissOrder = useCallback((orderId: number) => {
     setQueue((prev) => prev.filter((o) => o.id !== orderId));
@@ -147,17 +160,18 @@ export function useFranchisePendingOrderAlerts(franchiseId: number | undefined) 
   }, [snoozeUntil, clearSnooze]);
 
   const loadCatchUp = useCallback(async () => {
+    if (!franchiseId || franchiseId <= 0) return;
     try {
-      const pending = await fetchPendingOrders();
-      enqueue(pending);
+      const pending = await fetchPendingOrders(franchiseId);
+      setQueue(mergePendingQueue([], pending, franchiseId));
     } catch (err) {
       console.error("Failed to load pending franchise orders:", err);
     }
-  }, [enqueue]);
+  }, [franchiseId]);
 
   useEffect(() => {
+    setQueue([]);
     if (!franchiseId || franchiseId <= 0) {
-      setQueue([]);
       return;
     }
 
@@ -180,7 +194,7 @@ export function useFranchisePendingOrderAlerts(franchiseId: number | undefined) 
             const message = JSON.parse(event.data) as FranchiseOrderPendingEvent;
             if (
               message.event === "franchise_order_pending" &&
-              isPendingOrder(message.data)
+              isPendingOrder(message.data, franchiseId)
             ) {
               enqueue([message.data]);
             }
