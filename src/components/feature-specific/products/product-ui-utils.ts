@@ -1,3 +1,4 @@
+import { matchesSearch, normalizeSearchText } from "@/lib/utils";
 import { Product } from "@/models/data/product.model";
 import { isPackConfigured } from "@/utils/pricing-utils";
 
@@ -87,7 +88,7 @@ export function filterProducts(
   products: Product[],
   filters: ProductFiltersState
 ): Product[] {
-  const query = filters.search.trim().toLowerCase();
+  const query = normalizeSearchText(filters.search);
 
   return products.filter((product) => {
     const images = getProductImageUrls(product);
@@ -130,16 +131,14 @@ export function filterProducts(
     }
 
     if (query) {
-      const nameMatch = product.name?.toLowerCase().includes(query);
-      const descMatch = product.description?.toLowerCase().includes(query);
+      const nameMatch = matchesSearch(product.name, query);
+      const descMatch = matchesSearch(product.description, query);
       const idMatch = String(product.ID) === query || `#${product.ID}` === query;
-      const categoryMatch = product.product_category?.name
-        ?.toLowerCase()
-        .includes(query);
+      const categoryMatch = matchesSearch(product.product_category?.name, query);
       const variantMatch = (product.product_variants ?? []).some(
         (variant) =>
-          variant.color?.toLowerCase().includes(query) ||
-          variant.qr_code?.toLowerCase().includes(query) ||
+          matchesSearch(variant.color, query) ||
+          matchesSearch(variant.qr_code, query) ||
           String(variant.size).toLowerCase() === query
       );
       if (!nameMatch && !descMatch && !idMatch && !categoryMatch && !variantMatch) {

@@ -20,6 +20,7 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
+import { matchesSearch } from "@/lib/utils";
 import { PaginationMeta } from "@/models/responses/company-stats.model";
 import React, { useEffect, useRef } from "react";
 import { Button } from "./button";
@@ -166,6 +167,14 @@ export function DataTable<TData, TValue>({
   const table = useReactTable({
     data,
     columns,
+    defaultColumn: {
+      filterFn: (row, columnId, filterValue) => {
+        if (typeof filterValue !== "string") return true;
+        const cellValue = row.getValue(columnId);
+        if (cellValue == null) return false;
+        return matchesSearch(String(cellValue), filterValue);
+      },
+    },
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     onSortingChange: setSorting,
