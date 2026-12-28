@@ -2,6 +2,7 @@ import { RootState } from "@/app/store";
 import CompanyProfileSettings from "@/components/feature-specific/company/company-profile-settings";
 import CompanySettingsShortcuts from "@/components/feature-specific/company/company-settings-shortcuts";
 import VipFranchiseOfferSettings from "@/components/feature-specific/company/vip-franchise-offer-settings";
+import FidelityProgramSettings from "@/components/feature-specific/fidelity/fidelity-program-settings";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { ArrowLeft } from "lucide-react";
@@ -45,6 +46,15 @@ export default function CompanySettingsPage() {
           VIP franchises
         </h2>
         <VipFranchiseOfferSettings />
+      </section>
+
+      <Separator />
+
+      <section className="flex flex-col gap-2" aria-labelledby="fidelity-heading">
+        <h2 id="fidelity-heading" className="text-lg font-semibold text-foreground">
+          Fidelity points
+        </h2>
+        <FidelityProgramSettings companyId={company.ID} />
       </section>
 
       <Separator />

@@ -1,3 +1,4 @@
+import CustomerPhoneHover from "@/components/feature-specific/orders/customer-phone-hover";
 import DeclareExchangeDialog from "@/components/feature-specific/orders/declare-exchange-dialog";
 import OrderActions from "@/components/feature-specific/orders/order-actions";
 import OrderHistoryDialog from "@/components/feature-specific/orders/order-history-dialog";
@@ -126,12 +127,20 @@ export const companyOrdersColumns: ColumnDef<WooOrder, { id: number }>[] = [
           borderRadius: "4px",
         }}
       >
-        {row.original.customer_phone}{" "}
+        <CustomerPhoneHover
+          phone={row.original.customer_phone}
+          companyId={row.original.company_id}
+        />{" "}
         {row.original.customer_phone_count &&
           row.original.customer_phone_count > 1 &&
           `(${row.original.customer_phone_count})`}
         {row.original.customer_phone_2 && (
-          <div className="text-center">{row.original.customer_phone_2}</div>
+          <div className="text-center">
+            <CustomerPhoneHover
+              phone={row.original.customer_phone_2}
+              companyId={row.original.company_id}
+            />
+          </div>
         )}
       </div>
     ),

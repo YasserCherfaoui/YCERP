@@ -1,6 +1,9 @@
 import { RootState } from "@/app/store";
 import { ProductVariantCombobox } from "@/components/feature-specific/company-products/product-variant-combobox";
 import { DjezzyStudentDiscountControl } from "@/components/feature-specific/djezzy/djezzy-student-discount-control";
+import { FidelityCouponControl } from "@/components/feature-specific/fidelity/fidelity-coupon-control";
+import { FidelityDiscountRow } from "@/components/feature-specific/fidelity/fidelity-discount-row";
+import { useFidelityCouponAmount } from "@/hooks/use-fidelity";
 import {
   computeDjezzyDiscount,
   computeOrderNonPromoSubtotal,
@@ -185,6 +188,8 @@ function CreateOrderFromScratchDialog({
 
   const shipping = watch("shipping");
   const discount = watch("discount");
+  const couponCode = watch("fidelity_coupon_code");
+  const couponDiscountOn = useFidelityCouponAmount(company.ID, couponCode);
   const orderItems = watch("order_items");
   const fromWilayaId = watch("shipping.from_wilaya_id");
   const { data: franchisesData } = useQuery({
@@ -1265,16 +1270,36 @@ function CreateOrderFromScratchDialog({
                     const djezzyDiscount = applyDjezzy
                       ? computeDjezzyDiscount(nonPromoSubtotal).discount
                       : 0;
+                    const goodsTotal = orderItems.reduce(
+                      (sum, item) =>
+                        sum + getVariantCost(item.product_variant_id) * item.quantity,
+                      0
+                    );
+                    const couponDiscount = couponDiscountOn(goodsTotal);
                     return (
                       <>
-                        <DjezzyStudentDiscountControl
-                          phone={watch("shipping.phone_number")}
-                          secondaryPhone={watch("shipping.phone_number_2")}
-                          nonPromoSubtotal={nonPromoSubtotal}
-                          applied={applyDjezzy}
-                          onAppliedChange={(val) =>
-                            setValue("apply_djezzy_discount", val)
+                        {!couponCode && (
+                          <DjezzyStudentDiscountControl
+                            phone={watch("shipping.phone_number")}
+                            secondaryPhone={watch("shipping.phone_number_2")}
+                            nonPromoSubtotal={nonPromoSubtotal}
+                            applied={applyDjezzy}
+                            onAppliedChange={(val) =>
+                              setValue("apply_djezzy_discount", val)
+                            }
+                          />
+                        )}
+                        <FidelityCouponControl
+                          companyId={company.ID}
+                          code={couponCode}
+                          discount={couponDiscount}
+                          purchaseTotal={goodsTotal}
+                          conflict={
+                            applyDjezzy || (discount || 0) !== 0
+                              ? "Remove the other discounts to use a coupon."
+                              : null
                           }
+                          onCodeChange={(code) => setValue("fidelity_coupon_code", code)}
                         />
                         <div className="flex justify-between items-center">
                           <span className="font-semibold">Products Total</span>
@@ -1339,6 +1364,7 @@ function CreateOrderFromScratchDialog({
                             </span>
                           </div>
                         )}
+                        <FidelityDiscountRow code={couponCode} discount={-couponDiscount} />
                         <div className="flex justify-between items-center">
                           <span>Discount</span>
                           <FormField
@@ -1351,6 +1377,7 @@ function CreateOrderFromScratchDialog({
                                     type="number"
                                     min={0}
                                     {...field}
+                                    disabled={Boolean(couponCode)}
                                     onChange={(e) =>
                                       field.onChange(Number(e.target.value))
                                     }
@@ -1381,7 +1408,8 @@ function CreateOrderFromScratchDialog({
                                 productsTotal +
                                 (secondDeliveryCost || 0) -
                                 (discount || 0) -
-                                djezzyDiscount;
+                                djezzyDiscount -
+                                couponDiscount;
                               setValue("total", total);
                               return new Intl.NumberFormat("en-US", {
                                 style: "currency",

@@ -1,3 +1,4 @@
+import { FidelityDiscountRow } from "@/components/feature-specific/fidelity/fidelity-discount-row";
 import { Card } from "@/components/ui/card";
 import {
     Dialog,
@@ -94,6 +95,10 @@ export default function ({ sale }: Props) {
                   }).format(sale.discount)}
                 </span>
               </div>
+              <FidelityDiscountRow
+                code={sale.fidelity_coupon_code}
+                discount={sale.fidelity_discount}
+              />
               <div className="flex justify-between">
                 <span>Total</span>
                 <span>

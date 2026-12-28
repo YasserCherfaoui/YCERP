@@ -1,3 +1,4 @@
+import { FidelitySettlement } from "@/models/data/fidelity.model";
 export type WooRefundResolutionType = "cash_refund" | "local_exchange";
 
 export type WooRefundReimbursementStatus =
@@ -14,6 +15,9 @@ export interface FranchiseWooRefundPreview {
   can_refund: boolean;
   block_reason?: string;
   existing_refund_id?: number;
+  /** eligible_amount minus fidelity points that were already spent. */
+  max_cash_refund?: number;
+  fidelity?: FidelitySettlement | null;
 }
 
 export interface WooOrderSearchHit {

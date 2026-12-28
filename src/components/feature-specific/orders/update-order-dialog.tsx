@@ -51,6 +51,9 @@ import {
 } from "@/services/order-service";
 import { updateWooCommerceOrder } from "@/services/woocommerce-service";
 import { DjezzyStudentDiscountControl } from "@/components/feature-specific/djezzy/djezzy-student-discount-control";
+import { FidelityCouponControl } from "@/components/feature-specific/fidelity/fidelity-coupon-control";
+import { FidelityDiscountRow } from "@/components/feature-specific/fidelity/fidelity-discount-row";
+import { useFidelityCouponAmount } from "@/hooks/use-fidelity";
 import { CarrierRadioGroup } from "@/components/feature-specific/orders/carrier-radio-group";
 import {
   computeDjezzyDiscount,
@@ -126,6 +129,8 @@ export interface UpdateWooOrderSchema {
   ship_from_franchise?: boolean;
   franchise_id?: number;
   apply_djezzy_discount?: boolean;
+  /** Leave out to keep the coupon; "" removes it. */
+  fidelity_coupon_code?: string;
 }
 
 // --- Utility: Map form state to API payload ---
@@ -340,7 +345,9 @@ export default function UpdateOrderDialog({
     : 0;
   const initialManualDiscount = Math.max(
     0,
-    ((order as any).discount || 0) - initialOrderDjezzyDiscount
+    (order.discount || 0) -
+      (order.fidelity_discount || 0) -
+      initialOrderDjezzyDiscount
   );
 
   // --- Form Setup ---
@@ -366,6 +373,7 @@ export default function UpdateOrderDialog({
       total: Number(order.total),
       discount: initialManualDiscount,
       apply_djezzy_discount: Boolean(order.is_djezzy_student),
+      fidelity_coupon_code: order.fidelity_coupon_code || "",
       taken_by_id: order.taken_by_id ?? undefined,
       shipping_provider: order.woo_shipping?.shipping_provider || "yalidine",
       delivery_type: order.woo_shipping?.delivery_type || "home",
@@ -498,6 +506,7 @@ export default function UpdateOrderDialog({
         total: Number(order.total),
         discount: initialManualDiscount,
         apply_djezzy_discount: Boolean(order.is_djezzy_student),
+        fidelity_coupon_code: order.fidelity_coupon_code || "",
         taken_by_id: order.taken_by_id ?? undefined,
         shipping_provider: order.woo_shipping?.shipping_provider || "yalidine",
         delivery_type: order.woo_shipping?.delivery_type || "home",
@@ -532,6 +541,10 @@ export default function UpdateOrderDialog({
   // --- Submit Handler ---
   const onSubmit = (data: any) => {
     const apiPayload = mapFormToApiPayload(data);
+    const couponCode = data.fidelity_coupon_code || "";
+    if (couponCode !== (order.fidelity_coupon_code || "")) {
+      apiPayload.fidelity_coupon_code = couponCode;
+    }
     updateOrder(apiPayload as any);
     console.log(apiPayload);
   };
@@ -595,6 +608,8 @@ export default function UpdateOrderDialog({
               allVariants={allVariants}
               getVariantCost={getVariantCost}
               inventoryData={inventoryData}
+              companyId={companyId}
+              order={order}
             />
             {errors && (
               <div className="text-red-500 text-sm">{errors.root?.message}</div>
@@ -1156,10 +1171,14 @@ function OrderItemsSection({
 function SummarySection({
   getVariantCost,
   inventoryData,
+  companyId,
+  order,
 }: {
   allVariants: any[];
   getVariantCost: (variantId: number) => number;
   inventoryData?: any;
+  companyId: number;
+  order: WooOrder;
 }) {
   const { control, watch, setValue } = useFormContext();
   const orderItems = watch("order_items") || [];
@@ -1185,21 +1204,40 @@ function SummarySection({
       sum + getVariantCost(item.product_variant_id) * (item.quantity || 1),
     0
   );
-  const total = productsTotal + secondDeliveryCost - discount - djezzyDiscount;
+  const couponCode: string = watch("fidelity_coupon_code") || "";
+  const couponDiscount = useFidelityCouponAmount(companyId, couponCode, order)(productsTotal);
+  const total =
+    productsTotal + secondDeliveryCost - discount - djezzyDiscount - couponDiscount;
 
   useEffect(() => {
     setValue("total", total);
-  }, [productsTotal, secondDeliveryCost, discount, djezzyDiscount, total, setValue]);
+  }, [productsTotal, secondDeliveryCost, discount, djezzyDiscount, couponDiscount, total, setValue]);
 
   return (
     <section className="mt-4 p-4 bg-muted/40 rounded flex flex-col gap-2">
-      <DjezzyStudentDiscountControl
-        phone={customerPhone}
-        secondaryPhone={customerPhone2}
-        nonPromoSubtotal={nonPromoSubtotal}
-        applied={applyDjezzy}
-        onAppliedChange={(val) => setValue("apply_djezzy_discount", val)}
-      />
+      {!couponCode && (
+        <DjezzyStudentDiscountControl
+          phone={customerPhone}
+          secondaryPhone={customerPhone2}
+          nonPromoSubtotal={nonPromoSubtotal}
+          applied={applyDjezzy}
+          onAppliedChange={(val) => setValue("apply_djezzy_discount", val)}
+        />
+      )}
+      {!order.is_exchange && (
+        <FidelityCouponControl
+          companyId={companyId}
+          code={couponCode}
+          discount={couponDiscount}
+          purchaseTotal={productsTotal}
+          conflict={
+            applyDjezzy || discount !== 0
+              ? "Remove the other discounts to use a coupon."
+              : null
+          }
+          onCodeChange={(code) => setValue("fidelity_coupon_code", code)}
+        />
+      )}
       <div className="flex justify-between items-center">
         <span className="font-semibold">Products Total</span>
         <span className="font-semibold">
@@ -1229,6 +1267,7 @@ function SummarySection({
           </span>
         </div>
       )}
+      <FidelityDiscountRow code={couponCode} discount={-couponDiscount} />
       <div className="flex justify-between items-center">
         <span>Discount</span>
         <FormField
@@ -1241,6 +1280,7 @@ function SummarySection({
                   type="number"
                   min={0}
                   {...field}
+                  disabled={Boolean(couponCode)}
                   onChange={(e) => field.onChange(Number(e.target.value))}
                   className="max-w-[120px] text-right"
                 />

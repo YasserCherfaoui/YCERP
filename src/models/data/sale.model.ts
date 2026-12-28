@@ -5,6 +5,10 @@ export interface Sale {
   rating?: number | null; // 1-5 rating
   phone_number?: string | null;
   is_djezzy_student?: boolean;
+  fidelity_coupon_code?: string;
+  /** Part of discount paid with a fidelity coupon. */
+  fidelity_discount?: number;
+  fidelity_points_earned?: number;
   ID: number;
   CreatedAt: string;
   UpdatedAt: string;

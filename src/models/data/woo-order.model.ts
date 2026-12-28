@@ -56,6 +56,9 @@ export interface WooOrder {
   franchise?: Franchise | null;
   discount?: number;
   is_djezzy_student?: boolean;
+  fidelity_coupon_code?: string;
+  /** Part of discount paid with a fidelity coupon. */
+  fidelity_discount?: number;
   is_exchange?: boolean;
   return?: any | null;
   commission?: any | null;

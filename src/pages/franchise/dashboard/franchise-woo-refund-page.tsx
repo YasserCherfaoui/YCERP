@@ -9,6 +9,7 @@ export default function FranchiseWooRefundPage() {
   return (
     <WooRefundPage
       scope="franchise"
+      companyId={franchise.company_id}
       defaultFranchiseId={franchise.ID}
       backLabel="Menu"
       title="Web order refund"

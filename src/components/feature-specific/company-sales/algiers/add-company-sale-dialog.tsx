@@ -1,5 +1,7 @@
 import { RootState } from "@/app/store";
 import { DjezzyStudentDiscountControl } from "@/components/feature-specific/djezzy/djezzy-student-discount-control";
+import { FidelityCouponControl } from "@/components/feature-specific/fidelity/fidelity-coupon-control";
+import { useFidelityCouponAmount } from "@/hooks/use-fidelity";
 import { PairableCombinableProductIcons } from "@/components/feature-specific/products/pairable-combinable-product-icons";
 import { SaleLinePackBadge } from "@/components/feature-specific/products/sale-line-pack-badge";
 import { Badge } from "@/components/ui/badge";
@@ -64,9 +66,12 @@ export default function () {
       sale_type: "algiers",
       phone_number: "",
       apply_djezzy_discount: false,
+      fidelity_coupon_code: "",
     },
   });
 
+  const couponCode = form.watch("fidelity_coupon_code");
+  const couponDiscountOn = useFidelityCouponAmount(company.ID, couponCode);
   const { data: inventory } = useQuery({
     queryKey: ["inventory"],
     queryFn: () => getCompanyInventory(company.ID),
@@ -182,10 +187,10 @@ export default function () {
         queryKey: ["sales", "algiers"],
       });
     },
-    onError: () => {
+    onError: (error: Error) => {
       toast({
         title: "Error creating sale",
-        description: "Something went wrong",
+        description: error.message || "Something went wrong",
         variant: "destructive",
       });
     },
@@ -246,7 +251,7 @@ export default function () {
                     const product = inventoryItem?.product;
                     const hasPromo = product?.promo_price != null && product.promo_price > 0;
                     const remQty = cart.multi.remainingSaleItems[idx]?.quantity ?? 0;
-                    const multiMatches = cart.multi.matchesByLine.get(idx);
+                    const multiMatches = cart.multi.matchesByLine[idx] ?? [];
                     const isPackLine =
                       remQty > 0 &&
                       inventoryItem != null &&
@@ -370,8 +375,18 @@ export default function () {
                 ? computeDjezzyDiscount(nonPromoSubtotal).discount
                 : 0;
               const subtotalAmount = cart.subtotal;
+              const couponDiscount = couponDiscountOn(subtotalAmount);
               const netTotal =
-                subtotalAmount - (form.watch("discount") || 0) - djezzyDiscount;
+                subtotalAmount -
+                (form.watch("discount") || 0) -
+                djezzyDiscount -
+                couponDiscount;
+              const couponConflict =
+                applyDjezzy || (form.watch("discount") || 0) !== 0
+                  ? "Remove the other discounts to use a coupon."
+                  : nonPromoSubtotal !== subtotalAmount
+                    ? "A coupon cannot be combined with packs, promotions or reduced prices."
+                    : null;
               const formatMoney = (v: number) =>
                 new Intl.NumberFormat("en-DZ", {
                   style: "currency",
@@ -380,12 +395,24 @@ export default function () {
 
               return (
                 <>
-                  <DjezzyStudentDiscountControl
-                    phone={form.watch("phone_number")}
-                    nonPromoSubtotal={nonPromoSubtotal}
-                    applied={applyDjezzy}
-                    onAppliedChange={(val) =>
-                      form.setValue("apply_djezzy_discount", val)
+                  {!couponCode && (
+                    <DjezzyStudentDiscountControl
+                      phone={form.watch("phone_number")}
+                      nonPromoSubtotal={nonPromoSubtotal}
+                      applied={applyDjezzy}
+                      onAppliedChange={(val) =>
+                        form.setValue("apply_djezzy_discount", val)
+                      }
+                    />
+                  )}
+                  <FidelityCouponControl
+                    companyId={company.ID}
+                    code={couponCode}
+                    discount={couponDiscount}
+                    purchaseTotal={subtotalAmount}
+                    conflict={couponConflict}
+                    onCodeChange={(code) =>
+                      form.setValue("fidelity_coupon_code", code)
                     }
                   />
                   <div className="grid grid-cols-2 gap-2 w-fit self-end">
@@ -405,6 +432,17 @@ export default function () {
                       </>
                     )}
 
+                    {couponCode && (
+                      <>
+                        <div className="text-sm font-medium text-violet-600">
+                          Fidelity coupon:
+                        </div>
+                        <span className="text-sm font-semibold text-violet-600">
+                          -{formatMoney(couponDiscount)}
+                        </span>
+                      </>
+                    )}
+
                     <div className="flex gap-2 items-center text-lg">Discount:</div>
                   <FormField
                     name={`discount`}
@@ -415,6 +453,7 @@ export default function () {
                           <Input
                             className="w-20"
                             {...field}
+                            disabled={Boolean(couponCode)}
                             value={Number.isNaN(field.value) ? 0 : field.value}
                             onChange={(e) => {
                               const value = e.target.value;

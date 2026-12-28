@@ -1,5 +1,9 @@
 import AppBarBackButton from "@/components/common/app-bar-back-button";
 import { ProductVariantCombobox } from "@/components/feature-specific/company-products/product-variant-combobox";
+import {
+  FidelitySettlementSummary,
+  settlementMatters,
+} from "@/components/feature-specific/fidelity/fidelity-return-preview";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -28,6 +32,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
+import { useFidelityReturnPreview } from "@/hooks/use-fidelity";
 import { useToast } from "@/hooks/use-toast";
 import { Franchise } from "@/models/data/franchise.model";
 import { ProductVariant } from "@/models/data/product.model";
@@ -169,11 +174,36 @@ export default function WooRefundPage({
     [exchangeLinesTotal, returnedLinesTotal]
   );
 
+  // An exchange for less than was paid also takes back points.
+  const exchangePreview = useFidelityReturnPreview(
+    companyId,
+    resolution === "local_exchange" &&
+      selectedOrder &&
+      preview?.can_refund &&
+      exchangeItems.some((x) => x.product_variant_id > 0)
+      ? {
+          woo_order_id: selectedOrder.id,
+          exchange_items: exchangeItems.filter((x) => x.product_variant_id > 0),
+        }
+      : null
+  );
+  const settlement =
+    resolution === "local_exchange" ? exchangePreview.settlement : preview?.fidelity;
+  const exchangeCashLimit = settlementMatters(exchangePreview.settlement)
+    ? exchangePreview.settlement.net_cash_refund
+    : null;
+
   useEffect(() => {
     if (resolution !== "local_exchange") return;
     setExchangePays(String(exchangeCashDelta.customerPays));
-    setExchangeReceives(String(exchangeCashDelta.customerReceives));
-  }, [resolution, exchangeCashDelta]);
+    setExchangeReceives(
+      String(
+        exchangeCashLimit === null
+          ? exchangeCashDelta.customerReceives
+          : Math.min(exchangeCashDelta.customerReceives, exchangeCashLimit)
+      )
+    );
+  }, [resolution, exchangeCashDelta, exchangeCashLimit]);
 
   const searchQuery = useQuery({
     queryKey: ["woo-refund-search", scope, tracking, phone, searchEnabled],
@@ -220,7 +250,7 @@ export default function WooRefundPage({
       const p = res.data ?? null;
       setPreview(p);
       if (p?.can_refund && p.eligible_amount != null) {
-        setCashPaid(String(p.eligible_amount));
+        setCashPaid(String(p.max_cash_refund ?? p.eligible_amount));
       }
       if (scope === "company" && order.franchise_id) {
         setReturnFranchiseId(order.franchise_id);
@@ -503,7 +533,7 @@ export default function WooRefundPage({
                       id="cash"
                       type="number"
                       min={0}
-                      max={preview.eligible_amount}
+                      max={preview.max_cash_refund ?? preview.eligible_amount}
                       value={cashPaid}
                       onChange={(e) => setCashPaid(e.target.value)}
                     />
@@ -729,6 +759,13 @@ export default function WooRefundPage({
                       </div>
                     </div>
                   </div>
+                )}
+
+                {settlementMatters(settlement) && (
+                  <FidelitySettlementSummary
+                    settlement={settlement}
+                    isFetching={exchangePreview.isFetching}
+                  />
                 )}
 
                 <div className="space-y-1">
