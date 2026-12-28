@@ -8,6 +8,7 @@ export type WooRefundReimbursementStatus =
 export interface FranchiseWooRefundPreview {
   woo_order_id: number;
   order_status: string;
+  delivered_at?: string | null;
   eligible_amount: number;
   final_price: number;
   second_delivery_cost: number;
@@ -20,6 +21,7 @@ export interface WooOrderSearchHit {
   id: number;
   number: string;
   order_status: string;
+  delivered_at?: string | null;
   tracking_number?: string;
   customer_phone?: string;
   customer_phone_2?: string;

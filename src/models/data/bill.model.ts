@@ -86,6 +86,8 @@ export type EntryBill = {
 
 }
 
+export type BillIssueStatus = "pending_approval" | "approved" | "rejected";
+
 export type BillIssue = {
     ID: number;
     CreatedAt: string;
@@ -93,7 +95,26 @@ export type BillIssue = {
     DeletedAt?: string;
     entry_bill_id: number;
     entry_bill?: EntryBill;
+    status?: BillIssueStatus | string;
+    reviewed_by_admin_id?: number;
+    reviewed_at?: string;
+    admin_note?: string;
     missing_items: Array<BillItemModel>;
     broken_items: Array<BillItemModel>;
     extra_items: Array<BillItemModel>;
 }
+
+export type PendingFranchiseSummary = {
+    franchise_id: number;
+    franchise_name: string;
+    pending_count: number;
+};
+
+export type BillIssueLockStatus = {
+    locked: boolean;
+    franchise_id?: number;
+    pending_count: number;
+    pending_franchises?: PendingFranchiseSummary[];
+    contact_phone: string;
+    whatsapp_url: string;
+};

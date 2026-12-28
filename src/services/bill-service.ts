@@ -1,5 +1,5 @@
 import { baseUrl } from "@/app/constants";
-import { CompanyExitBillsList, ExitBill, GetCompanyExitBillsParams } from "@/models/data/bill.model";
+import { BillIssue, BillIssueLockStatus, CompanyExitBillsList, ExitBill, GetCompanyExitBillsParams } from "@/models/data/bill.model";
 import { FranchisePayment } from "@/models/data/franchise.model";
 import type { APIError } from "@/models/responses/api-response.model";
 import { APIResponse } from "@/models/responses/api-response.model";
@@ -217,4 +217,74 @@ export const updateExitBill = async (data: UpdateExitBillSchema): Promise<APIRes
     const apiResponse: APIResponse<ExitBill> = await response.json();
     return apiResponse;
 }
+
+export const getBillIssueLockStatus = async (): Promise<APIResponse<BillIssueLockStatus>> => {
+    const response = await fetch(`${baseUrl}/bills/issues/lock-status`, {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+        }
+    });
+
+    if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.message || "Failed to fetch bill issue lock status.");
+    }
+
+    return response.json();
+};
+
+export const getPendingBillIssues = async (): Promise<APIResponse<BillIssue[]>> => {
+    const response = await fetch(`${baseUrl}/bills/issues/pending`, {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+        }
+    });
+
+    if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.message || "Failed to fetch pending bill issues.");
+    }
+
+    return response.json();
+};
+
+export const approveBillIssue = async (billIssueID: number, adminNote: string): Promise<APIResponse<BillIssue>> => {
+    const response = await fetch(`${baseUrl}/bills/issues/${billIssueID}/approve`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+        },
+        body: JSON.stringify({ admin_note: adminNote })
+    });
+
+    if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.message || "Failed to approve bill issue.");
+    }
+
+    return response.json();
+};
+
+export const rejectBillIssue = async (billIssueID: number, adminNote: string): Promise<APIResponse<BillIssue>> => {
+    const response = await fetch(`${baseUrl}/bills/issues/${billIssueID}/reject`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+        },
+        body: JSON.stringify({ admin_note: adminNote })
+    });
+
+    if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.message || "Failed to reject bill issue.");
+    }
+
+    return response.json();
+};
 

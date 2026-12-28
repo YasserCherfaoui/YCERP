@@ -1,6 +1,7 @@
 import { Administrator, FranchiseAdministrator } from "@/models/data/administrator.model";
 import { Company } from "@/models/data/company.model";
 import { Franchise } from "@/models/data/franchise.model";
+import { User } from "@/models/data/user.model";
 import { Product, ProductVariant } from "./product.model";
 
 export interface Inventory {
@@ -49,6 +50,8 @@ export interface InventoryItemTransactionLog {
     inventory?: Inventory;
     administrator_id?: number;
     administrator?: Administrator;
+    user_id?: number;
+    user?: User;
     franchise_administrator_id?: number;
     franchise_administrator?: FranchiseAdministrator;
     company_id?: number;
@@ -65,6 +68,14 @@ export interface InventoryItemTransactionLog {
     reference_type: string;
     /** True when the referenced entity is soft-deleted. */
     reference_deleted?: boolean;
+}
+
+export interface PaginatedInventoryTransactionLogsResponse {
+    items: InventoryItemTransactionLog[];
+    total: number;
+    limit: number;
+    offset: number;
+    has_more: boolean;
 }
 
 export interface InventoryDiscrepancy {
