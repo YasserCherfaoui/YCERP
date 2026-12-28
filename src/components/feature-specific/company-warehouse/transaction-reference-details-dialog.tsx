@@ -43,6 +43,7 @@ interface Props {
   onOpenChange: (open: boolean) => void;
   referenceType: string;
   referenceId: number;
+  readOnly?: boolean;
 }
 
 function formatMoney(amount: number) {
@@ -360,6 +361,7 @@ export default function TransactionReferenceDetailsDialog({
   onOpenChange,
   referenceType,
   referenceId,
+  readOnly,
 }: Props) {
   const normalizedType = referenceType.trim().toLowerCase();
   const isWooOrder =
@@ -384,6 +386,7 @@ export default function TransactionReferenceDetailsDialog({
         open={open}
         setOpen={onOpenChange}
         isDeleted={isDeleted}
+        readOnly={readOnly}
       />
     );
   }

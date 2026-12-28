@@ -68,9 +68,11 @@ interface Props {
   inventoryItemId: number;
   /** Custom clickable trigger; defaults to a History icon button */
   trigger?: ReactNode;
+  /** Hide write-operation controls in linked dialogs (e.g. for franchisee views) */
+  readOnly?: boolean;
 }
 
-export default function ({ inventoryItemId, trigger }: Props) {
+export default function ({ inventoryItemId, trigger, readOnly }: Props) {
   const [open, setOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<"timeline" | "graph">("timeline");
   const [referenceOpen, setReferenceOpen] = useState(false);
@@ -397,6 +399,7 @@ export default function ({ inventoryItemId, trigger }: Props) {
           }}
           referenceType={selectedReference.type}
           referenceId={selectedReference.id}
+          readOnly={readOnly}
         />
       )}
     </>

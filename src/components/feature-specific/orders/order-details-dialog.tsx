@@ -48,9 +48,10 @@ interface OrderDetailsDialogProps {
   setOpen: (open: boolean) => void;
   ordersQueryKey?: unknown[];
   isDeleted?: boolean;
+  readOnly?: boolean;
 }
 
-export default function OrderDetailsDialog({ order, open, setOpen, isDeleted }: OrderDetailsDialogProps) {
+export default function OrderDetailsDialog({ order, open, setOpen, isDeleted, readOnly }: OrderDetailsDialogProps) {
   const customer = order.shipping_name || order.billing_name || "No name";
 
   return (
@@ -75,7 +76,7 @@ export default function OrderDetailsDialog({ order, open, setOpen, isDeleted }: 
               <span className="text-lg font-semibold tabular-nums">{money.format(Number(order.final_price || order.total || 0))}</span>
             </div>
           </div>
-          <OrderPageActions order={order} />
+          {!readOnly && <OrderPageActions order={order} />}
         </DialogHeader>
         <div className="overflow-y-auto px-5 py-5">
           <OrderDetailsContent order={order} />

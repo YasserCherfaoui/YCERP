@@ -43,6 +43,7 @@ interface Props {
   franchiseId?: number;
   costMode?: InventoryCostMode;
   showActions?: boolean;
+  showHistory?: boolean;
   showAllLocations?: boolean;
 }
 
@@ -147,6 +148,7 @@ export default function WarehouseTable({
   franchiseId,
   costMode,
   showActions = true,
+  showHistory = false,
   showAllLocations = true,
 }: Props) {
   const companyFromStore = useSelector((state: RootState) => state.company.company);
@@ -406,22 +408,25 @@ export default function WarehouseTable({
       });
     }
 
-    if (showActions) {
+    if (showActions || showHistory) {
       defs.push({
         id: "actions",
         header: "Actions",
         enableSorting: false,
         cell: ({ row }) => (
           <div className="flex items-center justify-end">
-            <UpdateInventoryItemDialog inventoryItem={row.original} />
-            <TransactionsLogDialog inventoryItemId={row.original.ID} />
+            {showActions && <UpdateInventoryItemDialog inventoryItem={row.original} />}
+            <TransactionsLogDialog
+              inventoryItemId={row.original.ID}
+              readOnly={!showActions}
+            />
           </div>
         ),
       });
     }
 
     return defs;
-  }, [showActions, showAllLocations, showFirstPrice, showFranchiseCost]);
+  }, [showActions, showHistory, showAllLocations, showFirstPrice, showFranchiseCost]);
 
   if (!franchiseId && !company) return null;
 
