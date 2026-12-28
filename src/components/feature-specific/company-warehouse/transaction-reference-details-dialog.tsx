@@ -1,10 +1,19 @@
+import {
+  DialogIconTile,
+  glassDialogContent,
+  glassDialogFooter,
+  glassDialogHeaderBase,
+  glassSurface,
+} from "@/components/feature-specific/company-warehouse/inventory-page-shell";
 import OrderDetailsDialog from "@/components/feature-specific/orders/order-details-dialog";
+import { cn } from "@/lib/utils";
 import { sortByQrCode } from "@/utils/sort-by-qr-code";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -26,7 +35,7 @@ import { WooOrder } from "@/models/data/woo-order.model";
 import { ProductVariant } from "@/models/data/product.model";
 import { getInventoryReference } from "@/services/inventory-service";
 import { useQuery } from "@tanstack/react-query";
-import { Loader2 } from "lucide-react";
+import { FileText, Loader2 } from "lucide-react";
 import type { ReactNode } from "react";
 
 interface Props {
@@ -74,28 +83,30 @@ function LineItemsTable({
   }
   const showAmount = rows.some((r) => r.amount !== undefined);
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>Item</TableHead>
-          <TableHead className="text-right">Qty</TableHead>
-          {showAmount && <TableHead className="text-right">Amount</TableHead>}
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {rows.map((row) => (
-          <TableRow key={row.key}>
-            <TableCell>{row.label}</TableCell>
-            <TableCell className="text-right">{row.qty}</TableCell>
-            {showAmount && (
-              <TableCell className="text-right">
-                {row.amount !== undefined ? formatMoney(row.amount) : "—"}
-              </TableCell>
-            )}
+    <div className={cn(glassSurface, "overflow-hidden")}>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Item</TableHead>
+            <TableHead className="text-right">Qty</TableHead>
+            {showAmount && <TableHead className="text-right">Amount</TableHead>}
           </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+        </TableHeader>
+        <TableBody>
+          {rows.map((row) => (
+            <TableRow key={row.key}>
+              <TableCell>{row.label}</TableCell>
+              <TableCell className="text-right tabular-nums">{row.qty}</TableCell>
+              {showAmount && (
+                <TableCell className="text-right tabular-nums">
+                  {row.amount !== undefined ? formatMoney(row.amount) : "—"}
+                </TableCell>
+              )}
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
   );
 }
 
@@ -379,33 +390,50 @@ export default function TransactionReferenceDetailsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            {titleForType(normalizedType, referenceId)}
-            {isDeleted && <Badge variant="destructive">DELETED</Badge>}
-          </DialogTitle>
-        </DialogHeader>
-        <ScrollArea className="max-h-[60vh] pr-2">
-          {isLoading && (
-            <div className="flex justify-center py-8">
-              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+      <DialogContent className={cn("w-[95vw] max-w-2xl", glassDialogContent)}>
+        <DialogHeader
+          className={cn(
+            glassDialogHeaderBase,
+            "from-sky-100/80 via-indigo-50/60 to-violet-100/60 dark:from-sky-500/15 dark:via-indigo-500/10 dark:to-violet-500/10"
+          )}
+        >
+          <div className="flex items-center gap-3">
+            <DialogIconTile gradient="from-sky-500 to-indigo-500 shadow-sky-500/30">
+              <FileText className="size-5" />
+            </DialogIconTile>
+            <div className="min-w-0 space-y-0.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <DialogTitle>{titleForType(normalizedType, referenceId)}</DialogTitle>
+                {isDeleted && <Badge variant="destructive">DELETED</Badge>}
+              </div>
+              <DialogDescription>
+                Linked transaction reference details.
+              </DialogDescription>
             </div>
-          )}
-          {isError && (
-            <p className="text-sm text-destructive">
-              {(error as Error)?.message || "Failed to load reference details."}
-            </p>
-          )}
-          {!isLoading && !isError && !isWooOrder && (
-            <ReferenceBody referenceType={normalizedType} data={entity} />
-          )}
-          {!isLoading && !isError && isWooOrder && !wooOrder && (
-            <p className="text-sm text-muted-foreground">No order details available.</p>
-          )}
+          </div>
+        </DialogHeader>
+        <ScrollArea className="max-h-[60vh]">
+          <div className="p-5">
+            {isLoading && (
+              <div className="flex justify-center py-8">
+                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+              </div>
+            )}
+            {isError && (
+              <p className="text-sm text-destructive">
+                {(error as Error)?.message || "Failed to load reference details."}
+              </p>
+            )}
+            {!isLoading && !isError && !isWooOrder && (
+              <ReferenceBody referenceType={normalizedType} data={entity} />
+            )}
+            {!isLoading && !isError && isWooOrder && !wooOrder && (
+              <p className="text-sm text-muted-foreground">No order details available.</p>
+            )}
+          </div>
         </ScrollArea>
-        <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
+        <DialogFooter className={glassDialogFooter}>
+          <Button variant="ghost" onClick={() => onOpenChange(false)}>
             Close
           </Button>
         </DialogFooter>

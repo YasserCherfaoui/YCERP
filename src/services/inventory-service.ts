@@ -3,6 +3,7 @@ import {
     Inventory,
     InventoryItem,
     InventoryItemTransactionLog,
+    PaginatedInventoryTransactionLogsResponse,
     InventoryDiscrepanciesResponse,
     InventorySnapshotResponse,
     InventoryItemBalanceAtResponse,
@@ -167,6 +168,31 @@ export const getInventoryItemTransactionLogs = async (
         throw new Error(errorData.message || "Failed to fetch inventory item transactions.");
     }
     const apiResponse: APIResponse<InventoryItemTransactionLog[]> = await response.json();
+    return apiResponse;
+}
+
+export const getInventoryItemTransactionLogsPage = async (
+    itemId: number,
+    limit = 20,
+    offset = 0
+): Promise<APIResponse<PaginatedInventoryTransactionLogsResponse>> => {
+    const params = new URLSearchParams({
+        limit: String(limit),
+        offset: String(offset),
+    });
+    const response = await fetch(`${baseUrl}/inventory/item/${itemId}/transactions?${params}`, {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+        }
+    });
+
+    if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || "Failed to fetch inventory item transactions.");
+    }
+    const apiResponse: APIResponse<PaginatedInventoryTransactionLogsResponse> = await response.json();
     return apiResponse;
 }
 
