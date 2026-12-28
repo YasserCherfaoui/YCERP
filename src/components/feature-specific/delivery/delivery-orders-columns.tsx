@@ -8,14 +8,13 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { DeliveryEmployee } from "@/models/data/delivery.model";
 import { hasReferralCode, WooOrder } from "@/models/data/woo-order.model";
-import { getDeliveryEmployees } from "@/services/delivery-service";
+import { getAllDeliveryEmployees } from "@/services/delivery-service";
 import { updateWooCommerceOrder } from "@/services/woocommerce-service";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ColumnDef } from "@tanstack/react-table";
 import { Calendar as CalendarIcon } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 function formatLocalDate(date: Date): string {
   const year = date.getFullYear();
@@ -113,7 +112,12 @@ export const deliveryOrdersColumns = ({ ordersQueryKey }: { ordersQueryKey: any[
     id: "delivery_employee",
     header: "Delivery Employee",
     cell: ({ row }: { row: { original: WooOrder } }) => {
-      const [employees, setEmployees] = useState<DeliveryEmployee[]>([]);
+      const { data: employeesData } = useQuery({
+        queryKey: ["delivery-employees", "all"],
+        queryFn: getAllDeliveryEmployees,
+        staleTime: 5 * 60 * 1000,
+      });
+      const employees = employeesData?.data || [];
       const [selectedEmployee, setSelectedEmployee] = useState<number | undefined>(row.original.woo_shipping?.employee_id);
       const { toast } = useToast();
       const queryClient = useQueryClient();
@@ -127,9 +131,6 @@ export const deliveryOrdersColumns = ({ ordersQueryKey }: { ordersQueryKey: any[
           toast({ title: "Error", description: err.message, variant: "destructive" });
         },
       });
-      useEffect(() => {
-        getDeliveryEmployees(1).then(res => setEmployees(res.data || []));
-      }, []);
       const handleChange = (val: string) => {
         const employeeId = val ? Number(val) : undefined;
         setSelectedEmployee(employeeId);

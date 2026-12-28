@@ -1,6 +1,7 @@
 import { RootState } from "@/app/store";
 import AppBarBackButton from "@/components/common/app-bar-back-button";
 import CreateDeliveryEmployeeDialog from "@/components/feature-specific/delivery/CreateDeliveryEmployeeDialog";
+import EditDeliveryEmployeeDialog from "@/components/feature-specific/delivery/EditDeliveryEmployeeDialog";
 import { deliveryEmployeeColumns } from "@/components/feature-specific/delivery/delivery-employee-columns.tsx";
 import DeliveryPaymentLedgerForm from "@/components/feature-specific/delivery/delivery-payment-ledger-form";
 import { deliveryOrdersColumns } from "@/components/feature-specific/delivery/delivery-orders-columns";
@@ -85,6 +86,7 @@ export default function DeliveryDashboardPage() {
   const deliveryCompanyId = Number(params.id);
   const companyId = useSelector((state: RootState) => state.company.companyID);
   const [employeeDialogOpen, setEmployeeDialogOpen] = useState(false);
+  const [editingEmployee, setEditingEmployee] = useState<DeliveryEmployee | null>(null);
   const [printDialogOpen, setPrintDialogOpen] = useState(false);
   const [ordersStatus, setOrdersStatus] = useState(ORDER_STATUSES[0].value);
   const [page, setPage] = useState(0);
@@ -172,6 +174,7 @@ export default function DeliveryDashboardPage() {
       deliveryEmployeeColumns({
         onViewProfile: (employee) =>
           navigate(`employees/${employee.ID}`),
+        onEdit: (employee) => setEditingEmployee(employee),
       }),
     [navigate]
   );
@@ -221,6 +224,13 @@ export default function DeliveryDashboardPage() {
         open={employeeDialogOpen}
         onOpenChange={setEmployeeDialogOpen}
         company={company}
+      />
+      <EditDeliveryEmployeeDialog
+        open={!!editingEmployee}
+        onOpenChange={(open) => {
+          if (!open) setEditingEmployee(null);
+        }}
+        employee={editingEmployee}
       />
       <DeliveryPaymentLedgerForm employees={employees} />
       {/* Tabs */}

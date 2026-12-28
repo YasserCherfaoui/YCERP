@@ -2,7 +2,7 @@ import { baseUrl } from "@/app/constants";
 import { DeliveryCompany, DeliveryEmployee } from "@/models/data/delivery.model";
 import { WooOrder } from "@/models/data/woo-order.model";
 import { APIResponse } from "@/models/responses/api-response.model";
-import { CreateDeliveryCompanySchema, CreateEmployeeSchema, LoginEmployeeSchema } from "@/schemas/delivery";
+import { CreateDeliveryCompanySchema, CreateEmployeeSchema, LoginEmployeeSchema, UpdateEmployeeSchema } from "@/schemas/delivery";
 
 const token = typeof window !== 'undefined' ? localStorage.getItem("token") : null;
 
@@ -64,6 +64,48 @@ export const createDeliveryEmployee = async (data: CreateEmployeeSchema): Promis
   if (!response.ok) {
     const errorData = await response.json();
     throw new Error(errorData.message || "Failed to create delivery employee.");
+  }
+  return response.json();
+};
+
+export const updateDeliveryEmployee = async (
+  id: number,
+  data: UpdateEmployeeSchema
+): Promise<APIResponse<DeliveryEmployee>> => {
+  const currentToken = typeof window !== 'undefined' ? localStorage.getItem("token") : null;
+  const payload = {
+    delivery_company_id: data.delivery_company_id,
+    name: data.name,
+    email: data.email,
+    ...(data.password ? { password: data.password } : {}),
+  };
+  const response = await fetch(`${baseUrl}/delivery/employees/${id}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${currentToken}`,
+    },
+    body: JSON.stringify(payload),
+  });
+  if (!response.ok) {
+    const errorData = await response.json();
+    throw new Error(errorData.message || "Failed to update delivery employee.");
+  }
+  return response.json();
+};
+
+export const getAllDeliveryEmployees = async (): Promise<APIResponse<DeliveryEmployee[]>> => {
+  const currentToken = typeof window !== 'undefined' ? localStorage.getItem("token") : null;
+  const response = await fetch(`${baseUrl}/delivery/employees`, {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${currentToken}`,
+    },
+  });
+  if (!response.ok) {
+    const errorData = await response.json();
+    throw new Error(errorData.message || "Failed to fetch delivery employees.");
   }
   return response.json();
 };
