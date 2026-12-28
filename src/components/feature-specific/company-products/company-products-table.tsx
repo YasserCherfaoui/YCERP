@@ -19,6 +19,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { matchesSearch } from "@/lib/utils";
 import { Product } from "@/models/data/product.model";
 import {
   ColumnDef,
@@ -122,7 +123,8 @@ export default function ({ selectedRow, setSelectedRow }: Props) {
     getPaginationRowModel: getPaginationRowModel(),
     onPaginationChange: setTableStatePagination,
     // SECTION: Filtering
-    globalFilterFn: "includesString",
+    globalFilterFn: (row, columnId, filterValue) =>
+      matchesSearch(String(row.getValue(columnId) ?? ""), String(filterValue ?? "")),
     onGlobalFilterChange: setGlobalFilter,
     getFilteredRowModel: getFilteredRowModel(),
   });

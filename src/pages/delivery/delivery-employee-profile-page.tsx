@@ -1,3 +1,4 @@
+import EditDeliveryEmployeeDialog from "@/components/feature-specific/delivery/EditDeliveryEmployeeDialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -12,8 +13,8 @@ import { DeliveryEmployee, DeliveryEmployeePayment } from "@/models/data/deliver
 import { listDeliveryEmployeePayments } from "@/services/delivery-payments-service";
 import { getDeliveryEmployees } from "@/services/delivery-service";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft } from "lucide-react";
-import { useMemo } from "react";
+import { ArrowLeft, Pencil } from "lucide-react";
+import { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 function formatDzd(amount: number) {
@@ -25,6 +26,7 @@ export default function DeliveryEmployeeProfilePage() {
   const navigate = useNavigate();
   const deliveryCompanyId = Number(params.id);
   const employeeId = Number(params.employeeId);
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
 
   const { data: employeesData, isLoading: employeesLoading, isError: employeesError } = useQuery({
     queryKey: ["delivery-employees", deliveryCompanyId],
@@ -52,20 +54,34 @@ export default function DeliveryEmployeeProfilePage() {
 
   return (
     <div className="p-4 space-y-6">
-      <div className="flex gap-4 items-center">
-        <Button onClick={() => navigate(`../..`)}>
-          <ArrowLeft />
-          Back to Delivery
-        </Button>
-        <div>
-          <h1 className="text-2xl font-bold">
-            {employee?.name ?? (employeesLoading ? "Loading..." : "Delivery employee")}
-          </h1>
-          {employee?.email && (
-            <p className="text-sm text-muted-foreground">{employee.email}</p>
-          )}
+      <div className="flex gap-4 items-center justify-between">
+        <div className="flex gap-4 items-center">
+          <Button onClick={() => navigate(`../..`)}>
+            <ArrowLeft />
+            Back to Delivery
+          </Button>
+          <div>
+            <h1 className="text-2xl font-bold">
+              {employee?.name ?? (employeesLoading ? "Loading..." : "Delivery employee")}
+            </h1>
+            {employee?.email && (
+              <p className="text-sm text-muted-foreground">{employee.email}</p>
+            )}
+          </div>
         </div>
+        {employee && (
+          <Button variant="outline" onClick={() => setEditDialogOpen(true)}>
+            <Pencil className="mr-2 h-4 w-4" />
+            Edit Employee
+          </Button>
+        )}
       </div>
+
+      <EditDeliveryEmployeeDialog
+        open={editDialogOpen}
+        onOpenChange={setEditDialogOpen}
+        employee={employee ?? null}
+      />
 
       {employeesError && <div>Error loading employee.</div>}
       {!employeesLoading && !employee && !employeesError && (

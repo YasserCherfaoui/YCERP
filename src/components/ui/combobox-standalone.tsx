@@ -1,6 +1,6 @@
 "use client"
 
-import { cn } from "@/lib/utils"
+import { cn, matchesSearch } from "@/lib/utils"
 import { Check, ChevronsUpDown } from "lucide-react"
 import * as React from "react"
 
@@ -41,12 +41,11 @@ export function Combobox({
 
   // Filter items by label or value
   const filteredItems = React.useMemo(() => {
-    if (!search) return items;
-    const lower = search.toLowerCase();
+    if (!search.trim()) return items;
     return items.filter(
       (item) =>
-        item.label.toLowerCase().includes(lower) ||
-        item.value.toLowerCase().includes(lower)
+        matchesSearch(item.label, search) ||
+        matchesSearch(item.value, search)
     );
   }, [items, search]);
 
