@@ -52,6 +52,7 @@ import {
 } from "@/services/woo-refund-service";
 import { InventoryItemWithCost } from "@/models/responses/inventory-with-cost.model";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { format } from "date-fns";
 import { Loader2, Plus, RotateCcw, Search, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -68,6 +69,13 @@ const formatDZD = (n: number) =>
     currency: "DZD",
     maximumFractionDigits: 0,
   }).format(n);
+
+const formatDeliveredAt = (value?: string | null) => {
+  if (!value) return "—";
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return "—";
+  return format(d, "dd MMM yyyy HH:mm");
+};
 
 export type WooRefundPageProps = {
   scope: WooRefundApiScope;
@@ -398,6 +406,7 @@ export default function WooRefundPage({
                   <TableHead>Order</TableHead>
                   <TableHead>Tracking</TableHead>
                   <TableHead>Phone</TableHead>
+                  <TableHead>Delivered</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead />
                 </TableRow>
@@ -416,6 +425,9 @@ export default function WooRefundPage({
                     </TableCell>
                     <TableCell className="text-xs">
                       {row.customer_phone || row.customer_phone_2 || "—"}
+                    </TableCell>
+                    <TableCell className="text-xs whitespace-nowrap">
+                      {formatDeliveredAt(row.delivered_at)}
                     </TableCell>
                     <TableCell>
                       <div className="flex flex-wrap gap-1">
@@ -453,6 +465,9 @@ export default function WooRefundPage({
               Order {selectedOrder.number}
               {selectedOrder.billing_name
                 ? ` · ${selectedOrder.billing_name}`
+                : ""}
+              {(preview?.delivered_at || selectedOrder.delivered_at)
+                ? ` · Delivered ${formatDeliveredAt(preview?.delivered_at ?? selectedOrder.delivered_at)}`
                 : ""}
             </CardDescription>
           </CardHeader>

@@ -1,9 +1,20 @@
 import { RootState } from "@/app/store";
+import {
+  DialogIconTile,
+  glassDialogContent,
+  glassDialogFooter,
+  glassDialogHeaderBase,
+  glassInput,
+  glassSurface,
+} from "@/components/feature-specific/company-warehouse/inventory-page-shell";
+import { tone } from "@/components/feature-specific/crm/crm-theme";
+import { cn } from "@/lib/utils";
 import { sortByQrCode } from "@/utils/sort-by-qr-code";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -131,42 +142,65 @@ export default function BrokenItemsTransferDialog() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline">
-          <Send className="mr-2 h-4 w-4" />
+        <Button variant="outline" className={cn(tone.violet)}>
+          <Send />
           Send to Company
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-4xl max-h-[90vh]">
-        <DialogHeader>
-          <DialogTitle>Send Broken Items to Company</DialogTitle>
+      <DialogContent className={cn("w-[95vw] max-w-4xl", glassDialogContent)}>
+        <DialogHeader
+          className={cn(
+            glassDialogHeaderBase,
+            "from-violet-100/80 via-rose-50/60 to-sky-100/60 dark:from-violet-500/15 dark:via-rose-500/10 dark:to-sky-500/10"
+          )}
+        >
+          <div className="flex items-center gap-3">
+            <DialogIconTile gradient="from-violet-500 to-rose-500 shadow-violet-500/30">
+              <Send className="size-5" />
+            </DialogIconTile>
+            <div className="min-w-0 space-y-0.5">
+              <DialogTitle>Send Broken Items to Company</DialogTitle>
+              <DialogDescription>
+                Select pending broken items to include in a transfer request.
+              </DialogDescription>
+            </div>
+          </div>
         </DialogHeader>
-        <div className="space-y-4">
-          <div className="space-y-2">
+        <div className="space-y-4 overflow-y-auto p-5">
+          <div className={cn(glassSurface, "space-y-2 p-4")}>
             <Label htmlFor="notes">Notes (Optional)</Label>
             <Textarea
               id="notes"
               placeholder="Add any notes about this transfer..."
+              className={glassInput}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              rows={3}
+              rows={2}
             />
           </div>
 
           {isLoadingBrokenItems ? (
-            <div className="text-center py-8">Loading broken items...</div>
+            <div className="py-8 text-center text-sm text-muted-foreground">
+              Loading broken items...
+            </div>
           ) : brokenItems.length === 0 ? (
-            <div className="text-center py-8 text-gray-500">
+            <div className="py-8 text-center text-sm text-muted-foreground">
               No pending broken items found in your inventory
             </div>
           ) : (
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <Label>Select Broken Items to Transfer</Label>
-                <Button variant="outline" size="sm" onClick={handleSelectAll}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="bg-white/70 backdrop-blur-md dark:bg-white/10"
+                  onClick={handleSelectAll}
+                >
                   {selectedItems.size === brokenItems.length ? "Deselect All" : "Select All"}
                 </Button>
               </div>
-              <ScrollArea className="h-[400px] border rounded-md">
+              <ScrollArea className={cn(glassSurface, "h-[360px] overflow-hidden")}>
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -195,31 +229,32 @@ export default function BrokenItemsTransferDialog() {
                             onCheckedChange={() => handleToggleItem(item.ID)}
                           />
                         </TableCell>
-                        <TableCell className="font-mono">
+                        <TableCell className="font-mono text-xs">
                           {item.product_variant?.qr_code || "N/A"}
                         </TableCell>
                         <TableCell>
                           {item.product_variant?.name || item.inventory_item?.name || "N/A"}
                         </TableCell>
-                        <TableCell>{item.broken_quantity}</TableCell>
-                        <TableCell>{item.recovered_quantity}</TableCell>
+                        <TableCell className="tabular-nums">{item.broken_quantity}</TableCell>
+                        <TableCell className="tabular-nums">{item.recovered_quantity}</TableCell>
                         <TableCell className="max-w-xs truncate">{item.reason || "-"}</TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
                 </Table>
               </ScrollArea>
-              <div className="text-sm text-gray-500">
+              <div className="text-xs text-muted-foreground tabular-nums">
                 Selected: {selectedItems.size} of {brokenItems.length} items
               </div>
             </div>
           )}
         </div>
-        <DialogFooter>
-          <Button variant="outline" onClick={() => setOpen(false)}>
+        <DialogFooter className={glassDialogFooter}>
+          <Button variant="ghost" onClick={() => setOpen(false)}>
             Cancel
           </Button>
           <Button
+            className="bg-gradient-to-r from-violet-600 to-rose-500 text-white shadow-md shadow-violet-500/25 hover:from-violet-500 hover:to-rose-400"
             onClick={handleSubmit}
             disabled={isPending || selectedItems.size === 0 || brokenItems.length === 0}
           >

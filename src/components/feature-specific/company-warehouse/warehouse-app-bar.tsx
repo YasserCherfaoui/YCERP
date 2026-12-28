@@ -1,11 +1,14 @@
 import { RootState } from "@/app/store";
+import AppBarBackButton from "@/components/common/app-bar-back-button";
 import RecordBrokenItemsDialog from "@/components/feature-specific/broken-items/record-broken-items-dialog";
+import { tone } from "@/components/feature-specific/crm/crm-theme";
 import InventoryDiscrepanciesDialog from "@/components/feature-specific/inventory-discrepancies-dialog";
 import { Button } from "@/components/ui/button";
-import { AlertCircle, ArrowLeft, Warehouse } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { AlertCircle } from "lucide-react";
 import { useState } from "react";
 import { useSelector } from "react-redux";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import AddInventoryItemForm from "./add-inventory-item-form";
 
 interface Props {
@@ -16,42 +19,31 @@ interface Props {
 export default function WarehouseAppBar({ inventoryId, selectedRow }: Props) {
   const companyFromStore = useSelector((state: RootState) => state.company.company);
   const userCompany = useSelector((state: RootState) => state.user.company);
-  const navigate = useNavigate();
   const { pathname } = useLocation();
   const [discrepanciesOpen, setDiscrepanciesOpen] = useState(false);
   const isModerator = pathname.includes("moderator");
   const company = isModerator ? userCompany : companyFromStore;
-  const lastLocation = pathname.substring(0, pathname.lastIndexOf("/"));
 
   if (!company) return null;
 
   return (
     <>
-    <header className="flex flex-col gap-4 border-b pb-5 sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex min-w-0 items-start gap-3">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground">
-          <Warehouse className="h-5 w-5" aria-hidden="true" />
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex min-w-0 items-start gap-3">
+          <AppBarBackButton destination="Menu" />
+          <div className="min-w-0 space-y-1">
+            <p className="text-xs font-medium text-muted-foreground">{company.company_name}</p>
+            <h1 className="truncate text-2xl font-semibold tracking-tight sm:text-3xl">Warehouse</h1>
+            <p className="text-sm text-muted-foreground">
+              Manage stock levels, broken units, and ledger discrepancies.
+            </p>
+          </div>
         </div>
-        <div className="min-w-0">
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="-ml-2 h-7 px-2 text-muted-foreground"
-            onClick={() => navigate(lastLocation)}
-          >
-            <ArrowLeft />
-            Back
-          </Button>
-          <h1 className="text-2xl font-semibold tracking-tight">Warehouse</h1>
-          <p className="truncate text-sm text-muted-foreground">{company.company_name}</p>
-        </div>
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             type="button"
             variant="outline"
-            size="sm"
+            className={cn(tone.amber)}
             disabled={inventoryId == null}
             onClick={() => setDiscrepanciesOpen(true)}
           >
@@ -65,8 +57,8 @@ export default function WarehouseAppBar({ inventoryId, selectedRow }: Props) {
             compact
           />
           <AddInventoryItemForm disabled={selectedRow == null} />
-      </div>
-    </header>
+        </div>
+      </header>
       <InventoryDiscrepanciesDialog
         open={discrepanciesOpen}
         onOpenChange={setDiscrepanciesOpen}

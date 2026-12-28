@@ -1,13 +1,24 @@
 import { RootState } from "@/app/store";
+import {
+  DialogIconTile,
+  glassDialogContent,
+  glassDialogFooter,
+  glassDialogHeaderBase,
+  glassInput,
+  glassSurface,
+} from "@/components/feature-specific/company-warehouse/inventory-page-shell";
+import { tone } from "@/components/feature-specific/crm/crm-theme";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -165,48 +176,71 @@ export default function RecordBrokenItemsDialog({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" size={compact ? "sm" : "default"} disabled={disabled}>
-          <AlertCircle className={compact ? "h-4 w-4" : "mr-2 h-4 w-4"} />
+        <Button
+          variant="outline"
+          className={cn(tone.rose)}
+          disabled={disabled}
+        >
+          <AlertCircle />
           {compact ? "Record broken" : "Record Broken Items"}
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-4xl max-h-[90vh]">
-        <DialogHeader>
-          <DialogTitle>Record Broken Items</DialogTitle>
-        </DialogHeader>
-        <div className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="barcode-input">Scan QR Code</Label>
-            <Input
-              id="barcode-input"
-              placeholder="Scan or enter QR code..."
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyPress={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  myProcessBarcode();
-                }
-              }}
-              autoFocus
-            />
+      <DialogContent className={cn("w-[95vw] max-w-4xl", glassDialogContent)}>
+        <DialogHeader
+          className={cn(
+            glassDialogHeaderBase,
+            "from-orange-100/80 via-rose-50/60 to-amber-100/60 dark:from-orange-500/15 dark:via-rose-500/10 dark:to-amber-500/10"
+          )}
+        >
+          <div className="flex items-center gap-3">
+            <DialogIconTile gradient="from-orange-500 to-rose-500 shadow-orange-500/30">
+              <AlertCircle className="size-5" />
+            </DialogIconTile>
+            <div className="min-w-0 space-y-0.5">
+              <DialogTitle>Record Broken Items</DialogTitle>
+              <DialogDescription>
+                Scan barcodes to log damaged or defective units.
+              </DialogDescription>
+            </div>
           </div>
+        </DialogHeader>
+        <div className="space-y-4 overflow-y-auto p-5">
+          <div className={cn(glassSurface, "space-y-4 p-4")}>
+            <div className="space-y-2">
+              <Label htmlFor="barcode-input">Scan QR Code</Label>
+              <Input
+                id="barcode-input"
+                placeholder="Scan or enter QR code..."
+                className={glassInput}
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyPress={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    myProcessBarcode();
+                  }
+                }}
+                autoFocus
+              />
+            </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="reason">General Reason (Optional)</Label>
-            <Textarea
-              id="reason"
-              placeholder="Enter reason for broken items..."
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              rows={2}
-            />
+            <div className="space-y-2">
+              <Label htmlFor="reason">General Reason (Optional)</Label>
+              <Textarea
+                id="reason"
+                placeholder="Enter reason for broken items..."
+                className={glassInput}
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                rows={2}
+              />
+            </div>
           </div>
 
           {brokenItems.length > 0 && (
             <div className="space-y-2">
               <Label>Broken Items List</Label>
-              <ScrollArea className="h-[300px] border rounded-md">
+              <ScrollArea className={cn(glassSurface, "h-[300px] overflow-hidden")}>
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -220,7 +254,7 @@ export default function RecordBrokenItemsDialog({
                   <TableBody>
                     {brokenItems.map((item, index) => (
                       <TableRow key={`${item.product_variant_id}-${index}`}>
-                        <TableCell className="font-mono">{item.qr_code}</TableCell>
+                        <TableCell className="font-mono text-xs">{item.qr_code}</TableCell>
                         <TableCell>{item.product_variant_name || "N/A"}</TableCell>
                         <TableCell>
                           <Input
@@ -228,7 +262,7 @@ export default function RecordBrokenItemsDialog({
                             min="1"
                             value={item.quantity}
                             onChange={(e) => handleQuantityChange(e, index)}
-                            className="w-20"
+                            className={cn("w-20", glassInput)}
                           />
                         </TableCell>
                         <TableCell>
@@ -240,7 +274,7 @@ export default function RecordBrokenItemsDialog({
                               updated[index].reason = e.target.value;
                               setBrokenItems(updated);
                             }}
-                            className="w-40"
+                            className={cn("w-40", glassInput)}
                           />
                         </TableCell>
                         <TableCell>
@@ -260,11 +294,15 @@ export default function RecordBrokenItemsDialog({
             </div>
           )}
         </div>
-        <DialogFooter>
-          <Button variant="outline" onClick={() => setOpen(false)}>
+        <DialogFooter className={glassDialogFooter}>
+          <Button variant="ghost" onClick={() => setOpen(false)}>
             Cancel
           </Button>
-          <Button onClick={handleSubmit} disabled={isPending || brokenItems.length === 0}>
+          <Button
+            className="bg-gradient-to-r from-orange-500 to-rose-500 text-white shadow-md shadow-orange-500/25 hover:from-orange-400 hover:to-rose-400"
+            onClick={handleSubmit}
+            disabled={isPending || brokenItems.length === 0}
+          >
             {isPending ? "Recording..." : "Record Broken Items"}
           </Button>
         </DialogFooter>

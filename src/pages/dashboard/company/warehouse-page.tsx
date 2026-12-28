@@ -1,3 +1,4 @@
+import { InventoryPageShell } from "@/components/feature-specific/company-warehouse/inventory-page-shell";
 import WarehouseAppBar from "@/components/feature-specific/company-warehouse/warehouse-app-bar";
 import WarehouseTable from "@/components/feature-specific/company-warehouse/warehouse-table";
 import { useCallback, useState } from "react";
@@ -9,11 +10,11 @@ export default function WarehousePage() {
   }, []);
 
   return (
-    <div className="flex min-h-[calc(100dvh-3.5rem)] flex-col gap-6 p-4 pb-24 md:p-6">
+    <InventoryPageShell>
       <WarehouseAppBar inventoryId={inventoryId} selectedRow={null} />
       <div className="flex min-h-0 flex-1 flex-col">
         <WarehouseTable onInventoryId={handleInventoryId} />
       </div>
-    </div>
+    </InventoryPageShell>
   );
 }
