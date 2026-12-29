@@ -2,6 +2,7 @@ import { RootState } from "@/app/store";
 import TransactionsLogDialog from "@/components/feature-specific/company-warehouse/transactions-log-dialog";
 import UpdateInventoryItemDialog from "@/components/feature-specific/company-warehouse/update-inventory-item-dialog";
 import VariantLocationsDialog from "@/components/feature-specific/company-warehouse/variant-locations-dialog";
+import { RequestReconciliationDialog } from "@/components/feature-specific/stock-reconciliation/request-reconciliation-dialog";
 import { liquidGlass, tile, type TileColor } from "@/components/feature-specific/crm/crm-theme";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -22,10 +23,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { PaginationMeta } from "@/models/responses/company-stats.model";
 import { CompanyInventoryListItem } from "@/models/responses/inventory-with-cost.model";
+import { StockReconciliationRequest } from "@/models/data/stock-reconciliation.model";
 import { getCompanyInventoryItems, getFranchiseInventoryItems, getFranchiseInventoryTotalCost, getInventoryTotalCost } from "@/services/inventory-service";
+import { listFranchiseReconciliationRequests } from "@/services/stock-reconciliation-service";
 import { useQuery } from "@tanstack/react-query";
 import { Column, ColumnDef, OnChangeFn, SortingState } from "@tanstack/react-table";
-import { Banknote, Boxes, ChevronDown, ChevronUp, Package, PackageX, TriangleAlert, type LucideIcon } from "lucide-react";
+import { Banknote, Boxes, ChevronDown, ChevronUp, ClipboardCheck, Package, PackageX, TriangleAlert, type LucideIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import Barcode from "react-barcode";
 import { useSelector } from "react-redux";
@@ -45,6 +48,43 @@ interface Props {
   showActions?: boolean;
   showHistory?: boolean;
   showAllLocations?: boolean;
+  showReconcile?: boolean;
+}
+
+function ReconcileRowButton({
+  item,
+  existingRequest,
+}: {
+  item: CompanyInventoryListItem;
+  existingRequest?: StockReconciliationRequest;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        className="relative mr-1 h-8 gap-1.5"
+        onClick={() => setOpen(true)}
+      >
+        {existingRequest && (
+          <span
+            className="h-2 w-2 rounded-full bg-orange-500"
+            aria-hidden="true"
+          />
+        )}
+        <ClipboardCheck className="h-3.5 w-3.5" />
+        Reconcile
+      </Button>
+      <RequestReconciliationDialog
+        open={open}
+        onOpenChange={setOpen}
+        inventoryItem={existingRequest ? undefined : item}
+        existingRequest={existingRequest}
+      />
+    </>
+  );
 }
 
 function SortableHeader<TData>({
@@ -150,6 +190,7 @@ export default function WarehouseTable({
   showActions = true,
   showHistory = false,
   showAllLocations = true,
+  showReconcile = false,
 }: Props) {
   const companyFromStore = useSelector((state: RootState) => state.company.company);
   const userCompany = useSelector((state: RootState) => state.user.company);
@@ -158,6 +199,25 @@ export default function WarehouseTable({
   const company = isModerator ? userCompany : companyFromStore;
   const mode: InventoryCostMode = costMode ?? (franchiseId ? "franchise-price" : "first-price");
   const showFirstPrice = !isModerator && (mode === "first-price" || mode === "both");
+
+  const { data: pendingReconciliationsData } = useQuery({
+    queryKey: ["stock-reconciliation", "franchise-pending-map", franchiseId],
+    queryFn: () =>
+      listFranchiseReconciliationRequests({
+        status: "pending",
+        limit: 100,
+      }),
+    enabled: Boolean(showReconcile && franchiseId),
+  });
+
+  const pendingReconciliationByItem = useMemo(() => {
+    const map = new Map<number, StockReconciliationRequest>();
+    const items = pendingReconciliationsData?.data?.items ?? [];
+    for (const req of items) {
+      map.set(req.inventory_item_id, req);
+    }
+    return map;
+  }, [pendingReconciliationsData]);
   const showFranchiseCost = !isModerator && (mode === "franchise-price" || mode === "both");
   const locationHint = franchiseId ? "In this franchise" : "In this warehouse";
   const costStatCount = Number(showFirstPrice) + Number(showFranchiseCost);
@@ -319,18 +379,30 @@ export default function WarehouseTable({
         id: "quantity",
         header: ({ column }) => <SortableHeader column={column} label="Quantity" />,
         accessorKey: "quantity",
-        cell: ({ row }) => (
-          <span
-            className={cn(
-              "inline-flex min-w-8 items-center justify-center rounded-md px-2 py-0.5 text-sm font-medium tabular-nums",
-              row.original.quantity > 0
-                ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
-                : "bg-muted text-muted-foreground"
-            )}
-          >
-            {row.original.quantity}
-          </span>
-        ),
+        cell: ({ row }) => {
+          const pendingReq = pendingReconciliationByItem.get(row.original.ID);
+          return (
+            <div className="inline-flex items-center gap-1.5">
+              <span
+                className={cn(
+                  "inline-flex min-w-8 items-center justify-center rounded-md px-2 py-0.5 text-sm font-medium tabular-nums",
+                  row.original.quantity > 0
+                    ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+                    : "bg-muted text-muted-foreground"
+                )}
+              >
+                {row.original.quantity}
+              </span>
+              {pendingReq && (
+                <span
+                  className="h-2.5 w-2.5 shrink-0 rounded-full bg-orange-500"
+                  title={`Pending reconciliation: requested ${pendingReq.requested_quantity}`}
+                  aria-label="Pending stock reconciliation request"
+                />
+              )}
+            </div>
+          );
+        },
       },
     ];
 
@@ -408,13 +480,19 @@ export default function WarehouseTable({
       });
     }
 
-    if (showActions || showHistory) {
+    if (showActions || showHistory || showReconcile) {
       defs.push({
         id: "actions",
         header: "Actions",
         enableSorting: false,
         cell: ({ row }) => (
           <div className="flex items-center justify-end">
+            {showReconcile && (
+              <ReconcileRowButton
+                item={row.original}
+                existingRequest={pendingReconciliationByItem.get(row.original.ID)}
+              />
+            )}
             {showActions && <UpdateInventoryItemDialog inventoryItem={row.original} />}
             <TransactionsLogDialog
               inventoryItemId={row.original.ID}
@@ -426,7 +504,7 @@ export default function WarehouseTable({
     }
 
     return defs;
-  }, [showActions, showHistory, showAllLocations, showFirstPrice, showFranchiseCost]);
+  }, [showActions, showHistory, showAllLocations, showReconcile, showFirstPrice, showFranchiseCost, pendingReconciliationByItem]);
 
   if (!franchiseId && !company) return null;
 

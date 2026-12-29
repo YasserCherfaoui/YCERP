@@ -17,6 +17,7 @@ export default function FranchiseInventoryBody({ onInventoryId }: Props) {
       showActions={false}
       showHistory={true}
       showAllLocations={false}
+      showReconcile={true}
       onInventoryId={onInventoryId}
     />
   );

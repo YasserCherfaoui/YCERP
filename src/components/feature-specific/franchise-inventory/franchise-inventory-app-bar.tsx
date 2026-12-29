@@ -2,7 +2,13 @@ import { RootState } from "@/app/store";
 import AppBarBackButton from "@/components/common/app-bar-back-button";
 import BrokenItemsTransferDialog from "@/components/feature-specific/broken-items/broken-items-transfer-dialog";
 import RecordBrokenItemsDialog from "@/components/feature-specific/broken-items/record-broken-items-dialog";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { getFranchiseReconciliationPendingCount } from "@/services/stock-reconciliation-service";
+import { useQuery } from "@tanstack/react-query";
+import { ClipboardCheck } from "lucide-react";
 import { useSelector } from "react-redux";
+import { Link } from "react-router-dom";
 
 interface Props {
   inventoryId: number | null;
@@ -10,6 +16,12 @@ interface Props {
 
 export default function FranchiseInventoryAppBar({ inventoryId }: Props) {
   const franchise = useSelector((state: RootState) => state.franchise.franchise);
+  const { data: pendingData } = useQuery({
+    queryKey: ["stock-reconciliation-pending-count", "franchise", franchise?.ID],
+    queryFn: () => getFranchiseReconciliationPendingCount(),
+    enabled: Boolean(franchise?.ID),
+  });
+  const pendingCount = pendingData?.data?.count ?? 0;
 
   if (!franchise) return null;
 
@@ -26,6 +38,17 @@ export default function FranchiseInventoryAppBar({ inventoryId }: Props) {
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-2">
+        <Button asChild variant="outline" size="sm" className="gap-1.5">
+          <Link to="../stock-reconciliation">
+            <ClipboardCheck className="h-4 w-4" />
+            Reconciliation Requests
+            {pendingCount > 0 && (
+              <Badge variant="secondary" className="ml-1 px-1.5 py-0 text-xs">
+                {pendingCount}
+              </Badge>
+            )}
+          </Link>
+        </Button>
         <RecordBrokenItemsDialog
           inventoryId={inventoryId ?? 0}
           isFranchise
