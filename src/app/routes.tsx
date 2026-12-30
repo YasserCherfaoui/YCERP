@@ -79,7 +79,7 @@ import ExchangeRatesPage from "@/pages/dashboard/company/exchange-rates-page";
 import ExpensesPage from "@/pages/dashboard/company/expenses-page";
 import ExpensesRecurringPage from "@/pages/dashboard/company/expenses-recurring-page";
 import ExpensesReportsPage from "@/pages/dashboard/company/expenses-reports-page";
-import IamPage from "@/pages/dashboard/company/iam-page";
+import IamSwitchPage from "@/pages/dashboard/company/iam-switch-page";
 import IssuesPage from "@/pages/dashboard/company/issues-page";
 import OrderTicketsPage from "@/pages/dashboard/company/order-tickets-page";
 import RentUtilitiesPage from "@/pages/dashboard/company/rent-utilities-page";
@@ -335,7 +335,7 @@ export default function AppRouter() {
               <Route path="expenses/recurring" element={<ExpensesRecurringPage />} />
               <Route path="expenses/reports" element={<ExpensesReportsPage />} />
               <Route path="statistics" element={<CompanyStatsPage />} />
-              <Route path="iam" element={<IamPage />} />
+              <Route path="iam" element={<IamSwitchPage />} />
               <Route path="whatsapp-settings" element={<WhatsAppSettingsPage />} />
               <Route
                 path="inventory-analytics"
