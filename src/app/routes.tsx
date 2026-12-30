@@ -74,7 +74,7 @@ import CompanyStockAlertsPage from "@/pages/dashboard/company/company-stock-aler
 import WhatsAppSettingsPage from "@/pages/dashboard/company/whatsapp-settings-page";
 import CompanySupplierPage from "@/pages/dashboard/company/company-supplier-page";
 import CompanySuppliersSwitchPage from "@/pages/dashboard/company/company-suppliers-switch-page";
-import CompanyUnknownReturnsPage from "@/pages/dashboard/company/company-unknown-returns-page";
+import CompanyUnknownReturnsSwitchPage from "@/pages/dashboard/company/company-unknown-returns-switch-page";
 import ExchangeRatesPage from "@/pages/dashboard/company/exchange-rates-page";
 import ExpensesPage from "@/pages/dashboard/company/expenses-page";
 import ExpensesRecurringPage from "@/pages/dashboard/company/expenses-recurring-page";
@@ -205,7 +205,7 @@ export default function AppRouter() {
             </Route>
             <Route
               path="unknown-returns"
-              element={<CompanyUnknownReturnsPage />}
+              element={<CompanyUnknownReturnsSwitchPage />}
             />
             <Route path="advertising" element={<AdvertisingPage />} />
             <Route path="charges" element={<ChargesPage />} />
@@ -320,7 +320,7 @@ export default function AppRouter() {
               </Route>
               <Route
                 path="unknown-returns"
-                element={<CompanyUnknownReturnsPage />}
+                element={<CompanyUnknownReturnsSwitchPage />}
               />
               <Route path="charges" element={<ChargesPage />} />
               <Route path="exchange-rates" element={<ExchangeRatesPage />} />
