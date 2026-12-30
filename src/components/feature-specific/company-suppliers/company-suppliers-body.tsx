@@ -5,7 +5,11 @@ import { useSelector } from "react-redux";
 import { useLocation } from "react-router-dom";
 import SupplierCard from "./supplier-card";
 
-export default function () {
+export default function ({
+  appearance = "legacy",
+}: {
+  appearance?: "legacy" | "desk";
+}) {
   let company = useSelector((state: RootState) => state.company.company);
   const { pathname } = useLocation();
   if (pathname.includes("moderator")) {
@@ -19,7 +23,7 @@ export default function () {
   return (
     <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {suppliers?.data?.map((supplier) => (
-        <SupplierCard key={supplier.ID} supplier={supplier} />
+        <SupplierCard key={supplier.ID} supplier={supplier} appearance={appearance} />
       ))}
     </div>
   );
