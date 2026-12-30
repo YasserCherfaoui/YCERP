@@ -35,7 +35,7 @@ import { useSelector } from "react-redux";
 import { useLocation } from "react-router-dom";
 
 const PAGE_SIZES = [20, 50];
-const SORT_KEYS = ["product_name", "name", "quantity", "all_locations", "broken_count", "cost"] as const;
+const SORT_KEYS = ["product_name", "name", "code", "quantity", "all_locations", "broken_count", "cost"] as const;
 type StockFilter = "" | "out_of_stock" | "broken";
 
 export type InventoryCostMode = "first-price" | "franchise-price" | "both";
@@ -347,8 +347,7 @@ export default function WarehouseTable({
       },
       {
         id: "code",
-        header: "Code",
-        enableSorting: false,
+        header: ({ column }) => <SortableHeader column={column} label="Code" />,
         accessorFn: (row) => row.product_variant?.qr_code ?? "",
         cell: ({ row }) => {
           const code = row.original.product_variant?.qr_code;
