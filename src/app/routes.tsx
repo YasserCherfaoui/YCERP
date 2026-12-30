@@ -37,7 +37,7 @@ import ChargesPage from "@/pages/dashboard/company/charges-page";
 import CompanyAffiliateApplicationsPage from "@/pages/dashboard/company/company-affiliate-applications-page";
 import CompanyAffiliateDetailsPage from "@/pages/dashboard/company/company-affiliate-details-page";
 import CompanyAffiliatesPage from "@/pages/dashboard/company/company-affiliates-page";
-import CompanyAlgiersSalesPage from "@/pages/dashboard/company/company-algiers-sales-page";
+import CompanyAlgiersSalesSwitchPage from "@/pages/dashboard/company/company-algiers-sales-switch-page";
 import CompanyBillsPage from "@/pages/dashboard/company/company-bills-page";
 import CompanyControlPanelSwitchPage from "@/pages/dashboard/company/company-control-panel-switch-page";
 import CompanySettingsPage from "@/pages/dashboard/company/company-settings-page";
@@ -316,7 +316,7 @@ export default function AppRouter() {
               <Route path="sales">
                 <Route index element={<CompanySalesSwitchPage />} />
                 <Route path="warehouse" element={<CompanySalesWarehouseSwitchPage />} />
-                <Route path="algiers" element={<CompanyAlgiersSalesPage />} />
+                <Route path="algiers" element={<CompanyAlgiersSalesSwitchPage />} />
               </Route>
               <Route
                 path="unknown-returns"

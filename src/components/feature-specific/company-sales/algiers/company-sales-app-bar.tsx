@@ -1,9 +1,10 @@
 import { RootState } from "@/app/store";
 import AppBarBackButton from "@/components/common/app-bar-back-button";
+import { UiModeToggleButton } from "@/components/common/ui-mode-toggle-button";
 import { useSelector } from "react-redux";
 import AddCompanySaleDialog from "./add-company-sale-dialog";
 
-export default function () {
+export default function ({ onSwitchView }: { onSwitchView?: () => void }) {
   const company = useSelector((state: RootState) => state.company.company);
   if (!company) return;
   return (
@@ -14,7 +15,10 @@ export default function () {
           {company.company_name} &gt; Sales
         </span>
       </div>
-      <AddCompanySaleDialog />
+      <div className="flex flex-wrap items-center gap-2">
+        <UiModeToggleButton mode="legacy" onSwitchView={onSwitchView} />
+        <AddCompanySaleDialog />
+      </div>
     </div>
   );
 }
