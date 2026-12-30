@@ -88,6 +88,13 @@ export type EntryBill = {
 
 export type BillIssueStatus = "pending_approval" | "approved" | "rejected";
 
+export type BillIssueMissingResolution = "leave_deducted" | "restore_company";
+
+export type BillIssueExtraResolution =
+    | "ignore"
+    | "keep_franchise_only"
+    | "keep_and_deduct_company";
+
 export type BillIssue = {
     ID: number;
     CreatedAt: string;
@@ -99,6 +106,9 @@ export type BillIssue = {
     reviewed_by_admin_id?: number;
     reviewed_at?: string;
     admin_note?: string;
+    missing_resolution?: BillIssueMissingResolution | string;
+    extra_resolution?: BillIssueExtraResolution | string;
+    broken_recorded?: boolean;
     missing_items: Array<BillItemModel>;
     broken_items: Array<BillItemModel>;
     extra_items: Array<BillItemModel>;
