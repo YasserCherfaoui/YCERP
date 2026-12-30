@@ -17,119 +17,121 @@ import MainLayout from "@/layouts/main-layout";
 import { AffiliateForgotPasswordPage } from "@/pages/affiliate/auth/affiliate-forgot-password-page";
 import { AffiliateLoginPage } from "@/pages/affiliate/auth/affiliate-login-page";
 import { AffiliateRegisterPage } from "@/pages/affiliate/auth/affiliate-register-page";
-import AffiliateCommissionsPage from "@/pages/affiliate/dashboard/affiliate-commissions-page";
-import { AffiliateDashboardPage } from "@/pages/affiliate/dashboard/affiliate-dashboard-page";
-import AffiliateMyLinksPage from "@/pages/affiliate/dashboard/affiliate-my-links-page";
-import AffiliateOrdersPage from "@/pages/affiliate/dashboard/affiliate-orders-page";
-import AffiliatePaymentsPage from "@/pages/affiliate/dashboard/affiliate-payments-page";
-import AffiliateSettingsPage from "@/pages/affiliate/dashboard/affiliate-settings-page";
 import LoginPage from "@/pages/auth/login-page";
 import RegisterPage from "@/pages/auth/register-page";
-import CompanyFranchiseStatsPage from "@/pages/company-franchise-stats-page";
-import CustomerDetailPage from "@/pages/crm/customers/customer-detail-page";
-import CustomersPage from "@/pages/crm/customers/customers-page";
-import DailyDeliveriesPage from "@/pages/crm/deliveries/daily-deliveries-page";
-import CreateReviewPage from "@/pages/crm/reviews/create-review-page";
-import AdvertisingPage from "@/pages/dashboard/company/advertising-page";
-import AdsIntelligencePage from "@/pages/dashboard/company/ads-intelligence-page";
-import BoxingPage from "@/pages/dashboard/company/boxing-page";
-import ChargesPage from "@/pages/dashboard/company/charges-page";
-import CompanyAffiliateApplicationsPage from "@/pages/dashboard/company/company-affiliate-applications-page";
-import CompanyAffiliateDetailsPage from "@/pages/dashboard/company/company-affiliate-details-page";
-import CompanyAffiliatesPage from "@/pages/dashboard/company/company-affiliates-page";
 import CompanyAlgiersSalesSwitchPage from "@/pages/dashboard/company/company-algiers-sales-switch-page";
 import CompanyBillsSwitchPage from "@/pages/dashboard/company/company-bills-switch-page";
 import CompanyControlPanelSwitchPage from "@/pages/dashboard/company/company-control-panel-switch-page";
 import CompanySettingsSwitchPage from "@/pages/dashboard/company/company-settings-switch-page";
-import CompanyFranchiseBillsPage from "@/pages/dashboard/company/company-franchise-bills-page";
-import CompanyFranchiseInventoryPage from "@/pages/dashboard/company/company-franchise-inventory-page";
-import CompanyFranchisePage from "@/pages/dashboard/company/company-franchise-page";
-import CompanyFranchiseSalesPage from "@/pages/dashboard/company/company-franchise-sales-page";
 import CompanyFranchisesSwitchPage from "@/pages/dashboard/company/company-franchises-switch-page";
-import CompanyInventoryAnalyticsPage from "@/pages/dashboard/company/company-inventory-analytics-page";
-import CompanyMissingVariantsPage from "@/pages/dashboard/company/company-missing-variants-page";
-import CompanyPickupRequestsPage from "@/pages/dashboard/company/company-pickup-requests-page";
-import CompanyStockReconciliationPage from "@/pages/dashboard/company/company-stock-reconciliation-page";
 import CompanyOrdersSwitchPage from "@/pages/dashboard/company/company-orders-switch-page";
-import WooOrderPage from "@/pages/dashboard/company/woo-order-page";
-import PackingCheckPage from "@/pages/dashboard/company/packing-check-page";
-import CompanyPage from "@/pages/dashboard/company/company-page";
-import CompanyProductsPage from "@/pages/dashboard/company/company-products-page";
 import CompanySalesSwitchPage from "@/pages/dashboard/company/company-sales-switch-page";
 import CompanySalesWarehouseSwitchPage from "@/pages/dashboard/company/company-sales-warehouse-switch-page";
-import CompanyStatsPage from "@/pages/dashboard/company/company-stats-page";
-import CompanyBrokenItemsTransfersPage from "@/pages/dashboard/company/company-broken-items-transfers-page";
-import CompanyStockMovementsPage from "@/pages/dashboard/company/company-stock-movements-page";
-import CompanyBrokenItemsDeclarationsPage from "@/pages/dashboard/company/company-broken-items-declarations-page";
-import CompanyFranchiseFulfillmentPage from "@/pages/dashboard/company/company-franchise-fulfillment-page";
-import CompanyWooRefundPage from "@/pages/dashboard/company/company-woo-refund-page";
-import CompanyWooLineItemsSummaryPage from "@/pages/dashboard/company/company-woo-line-items-summary-page";
-import CompanyFranchiseShipFromStorePage from "@/pages/dashboard/company/company-franchise-ship-from-store-page";
-import CompanyFranchiseSupportRoutePage from "@/pages/dashboard/company/company-franchise-support-route-page";
-import CompanyFranchiseVariantDepositsPage from "@/pages/dashboard/company/company-franchise-variant-deposits-page";
-import CompanyStockAlertsConfigPage from "@/pages/dashboard/company/company-stock-alerts-config-page";
-import CompanyStockAlertsHistoryPage from "@/pages/dashboard/company/company-stock-alerts-history-page";
-import CompanyStockAlertsNotificationsPage from "@/pages/dashboard/company/company-stock-alerts-notifications-page";
-import CompanyStockAlertsPage from "@/pages/dashboard/company/company-stock-alerts-page";
-import WhatsAppSettingsPage from "@/pages/dashboard/company/whatsapp-settings-page";
 import CompanySupplierSwitchPage from "@/pages/dashboard/company/company-supplier-switch-page";
 import CompanySuppliersSwitchPage from "@/pages/dashboard/company/company-suppliers-switch-page";
 import CompanyUnknownReturnsSwitchPage from "@/pages/dashboard/company/company-unknown-returns-switch-page";
-import ExchangeRatesPage from "@/pages/dashboard/company/exchange-rates-page";
-import ExpensesPage from "@/pages/dashboard/company/expenses-page";
-import ExpensesRecurringPage from "@/pages/dashboard/company/expenses-recurring-page";
-import ExpensesReportsPage from "@/pages/dashboard/company/expenses-reports-page";
 import IamSwitchPage from "@/pages/dashboard/company/iam-switch-page";
 import IssuesSwitchPage from "@/pages/dashboard/company/issues-switch-page";
 import OrderTicketsSwitchPage from "@/pages/dashboard/company/order-tickets-switch-page";
-import RentUtilitiesPage from "@/pages/dashboard/company/rent-utilities-page";
-import ReturnsPage from "@/pages/dashboard/company/returns-page";
-import SalariesPage from "@/pages/dashboard/company/salaries-page";
-import ShippingPage from "@/pages/dashboard/company/shipping-page";
-import WarehousePage from "@/pages/dashboard/company/warehouse-page";
-import DashboardPage from "@/pages/dashboard/dashboard-page";
-import MenuPage from "@/pages/dashboard/menu-page";
-import QuickActionsPage from "@/pages/dashboard/quick-actions-page";
-import SettingsPage from "@/pages/dashboard/settings-page";
-import DeliveryDashboardPage from "@/pages/delivery/dashboard/delivery-dashboard-page";
-import DeliveryEmployeeDashboardPage from "@/pages/delivery/delivery-employee-dashboard-page";
-import DeliveryEmployeeProfilePage from "@/pages/delivery/delivery-employee-profile-page";
-import DeliveryListPage from "@/pages/delivery/delivery-list-page";
 import DeliveryLoginPage from "@/pages/delivery/delivery-login-page";
 import FeaturesPage from "@/pages/features";
 import FranchiseLoginPage from "@/pages/franchise/auth/franchise-login-page";
-import FranchiseCustomersPage from "@/pages/franchise/crm/customers-page";
-import FranchiseBillsPage from "@/pages/franchise/dashboard/franchise-bills-page";
-import FranchiseExpensesPage from "@/pages/franchise/dashboard/franchise-expenses-page";
-import FranchiseExpensesReportsPage from "@/pages/franchise/dashboard/franchise-expenses-reports-page";
-import FranchiseInventoryPage from "@/pages/franchise/dashboard/franchise-inventory-page";
-import FranchiseMenuPage from "@/pages/franchise/dashboard/franchise-menu-page";
-import FranchiseMissingVariantsPage from "@/pages/franchise/dashboard/franchise-missing-variants-page";
-import FranchisePickupRequestsPage from "@/pages/franchise/dashboard/franchise-pickup-requests-page";
-import FranchiseStockReconciliationPage from "@/pages/franchise/dashboard/franchise-stock-reconciliation-page";
-import FranchiseVariantDepositsPage from "@/pages/franchise/dashboard/franchise-variant-deposits-page";
-import FranchiseShipFromStorePage from "@/pages/franchise/dashboard/franchise-ship-from-store-page";
-import FranchiseWooRefundPage from "@/pages/franchise/dashboard/franchise-woo-refund-page";
-import FranchiseProductsPage from "@/pages/franchise/dashboard/franchise-products-page";
-import FranchiseSalesPage from "@/pages/franchise/dashboard/franchise-sales-page";
-import FranchiseStockAlertsConfigPage from "@/pages/franchise/dashboard/franchise-stock-alerts-config-page";
-import FranchiseStockAlertsHistoryPage from "@/pages/franchise/dashboard/franchise-stock-alerts-history-page";
-import FranchiseStockAlertsNotificationsPage from "@/pages/franchise/dashboard/franchise-stock-alerts-notifications-page";
-import FranchiseStockAlertsPage from "@/pages/franchise/dashboard/franchise-stock-alerts-page";
 import HomePage from "@/pages/home-page";
 import UserLoginPage from "@/pages/moderator/auth/login-page";
-import ModeratorMobilePage from "@/pages/moderator/dashboard/moderator-mobile-page";
-import ModeratorBrokenItemsTransfersPage from "@/pages/moderator/dashboard/moderator-broken-items-transfers-page";
-import ModeratorBrokenItemsDeclarationsPage from "@/pages/moderator/dashboard/moderator-broken-items-declarations-page";
-import ModeratorStockAlertsHistoryPage from "@/pages/moderator/dashboard/moderator-stock-alerts-history-page";
-import ModeratorStockAlertsNotificationsPage from "@/pages/moderator/dashboard/moderator-stock-alerts-notifications-page";
-import ModeratorStockAlertsPage from "@/pages/moderator/dashboard/moderator-stock-alerts-page";
-import UserAlgiersSalesPage from "@/pages/moderator/dashboard/user-algiers-sales-page";
-import UserMenuPage from "@/pages/moderator/dashboard/user-menu-page";
-import UserSalesPage from "@/pages/moderator/dashboard/user-sales-page";
 import ModFranchiseRoute from "@/pages/moderator/mod-franchise-route";
 import NotFoundPage from "@/pages/not-found-page";
 import { Navigate, Route, Routes } from "react-router-dom";
+import {
+  AdsIntelligencePage,
+  AdvertisingPage,
+  AffiliateCommissionsPage,
+  AffiliateDashboardPage,
+  AffiliateMyLinksPage,
+  AffiliateOrdersPage,
+  AffiliatePaymentsPage,
+  AffiliateSettingsPage,
+  BoxingPage,
+  ChargesPage,
+  CompanyAffiliateApplicationsPage,
+  CompanyAffiliateDetailsPage,
+  CompanyAffiliatesPage,
+  CompanyBrokenItemsDeclarationsPage,
+  CompanyBrokenItemsTransfersPage,
+  CompanyFranchiseBillsPage,
+  CompanyFranchiseFulfillmentPage,
+  CompanyFranchiseInventoryPage,
+  CompanyFranchisePage,
+  CompanyFranchiseSalesPage,
+  CompanyFranchiseShipFromStorePage,
+  CompanyFranchiseStatsPage,
+  CompanyFranchiseSupportRoutePage,
+  CompanyFranchiseVariantDepositsPage,
+  CompanyInventoryAnalyticsPage,
+  CompanyMissingVariantsPage,
+  CompanyPage,
+  CompanyPickupRequestsPage,
+  CompanyProductsPage,
+  CompanyStatsPage,
+  CompanyStockAlertsConfigPage,
+  CompanyStockAlertsHistoryPage,
+  CompanyStockAlertsNotificationsPage,
+  CompanyStockAlertsPage,
+  CompanyStockMovementsPage,
+  CompanyStockReconciliationPage,
+  CompanyWooLineItemsSummaryPage,
+  CompanyWooRefundPage,
+  CreateReviewPage,
+  CustomerDetailPage,
+  CustomersPage,
+  DailyDeliveriesPage,
+  DashboardPage,
+  DeliveryDashboardPage,
+  DeliveryEmployeeDashboardPage,
+  DeliveryEmployeeProfilePage,
+  DeliveryListPage,
+  ExchangeRatesPage,
+  ExpensesPage,
+  ExpensesRecurringPage,
+  ExpensesReportsPage,
+  FranchiseBillsPage,
+  FranchiseCustomersPage,
+  FranchiseExpensesPage,
+  FranchiseExpensesReportsPage,
+  FranchiseInventoryPage,
+  FranchiseMenuPage,
+  FranchiseMissingVariantsPage,
+  FranchisePickupRequestsPage,
+  FranchiseProductsPage,
+  FranchiseSalesPage,
+  FranchiseShipFromStorePage,
+  FranchiseStockAlertsConfigPage,
+  FranchiseStockAlertsHistoryPage,
+  FranchiseStockAlertsNotificationsPage,
+  FranchiseStockAlertsPage,
+  FranchiseStockReconciliationPage,
+  FranchiseVariantDepositsPage,
+  FranchiseWooRefundPage,
+  MenuPage,
+  ModeratorBrokenItemsDeclarationsPage,
+  ModeratorBrokenItemsTransfersPage,
+  ModeratorMobilePage,
+  ModeratorStockAlertsHistoryPage,
+  ModeratorStockAlertsNotificationsPage,
+  ModeratorStockAlertsPage,
+  PackingCheckPage,
+  QuickActionsPage,
+  RentUtilitiesPage,
+  ReturnsPage,
+  SalariesPage,
+  SettingsPage,
+  ShippingPage,
+  UserAlgiersSalesPage,
+  UserMenuPage,
+  UserSalesPage,
+  WarehousePage,
+  WhatsAppSettingsPage,
+  WooOrderPage,
+} from "@/pages/page-ui-mode-switches";
 
 export default function AppRouter() {
   return (
