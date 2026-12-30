@@ -10,7 +10,7 @@ export function DeskPageShell({
   className?: string;
 }) {
   return (
-    <div className="relative isolate min-h-full overflow-hidden">
+    <div className="relative isolate min-h-full overflow-x-hidden">
       <CrmBackdrop />
       <div
         className={cn(
