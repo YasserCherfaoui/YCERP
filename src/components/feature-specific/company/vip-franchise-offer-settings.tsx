@@ -11,6 +11,8 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
+import { liquidGlass } from "@/components/feature-specific/crm/crm-theme";
+import { cn } from "@/lib/utils";
 import {
   Form,
   FormControl,
@@ -28,7 +30,11 @@ import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { useSelector } from "react-redux";
 
-export default function VipFranchiseOfferSettings() {
+export default function VipFranchiseOfferSettings({
+  appearance = "legacy",
+}: {
+  appearance?: "legacy" | "desk";
+}) {
   const company = useSelector((state: RootState) => state.company.company);
   const dispatch = useAppDispatch();
   const { toast } = useToast();
@@ -73,7 +79,12 @@ export default function VipFranchiseOfferSettings() {
   if (!company) return null;
 
   return (
-    <Card className="w-full rounded-lg border border-border bg-card text-card-foreground shadow-sm">
+    <Card
+      className={cn(
+        "w-full rounded-lg border border-border bg-card text-card-foreground shadow-sm",
+        appearance === "desk" && liquidGlass,
+      )}
+    >
       <CardHeader>
         <CardTitle className="text-base">VIP franchise offers</CardTitle>
         <CardDescription>

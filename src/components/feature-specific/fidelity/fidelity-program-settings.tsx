@@ -18,6 +18,8 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
+import { liquidGlass } from "@/components/feature-specific/crm/crm-theme";
+import { cn } from "@/lib/utils";
 import { useFidelitySettings } from "@/hooks/use-fidelity";
 import { useToast } from "@/hooks/use-toast";
 import { FidelitySettingsSchema, fidelitySettingsSchema } from "@/schemas/fidelity";
@@ -62,7 +64,13 @@ const SWITCH_FIELDS = [
   },
 ] as const;
 
-export default function FidelityProgramSettings({ companyId }: { companyId: number }) {
+export default function FidelityProgramSettings({
+  companyId,
+  appearance = "legacy",
+}: {
+  companyId: number;
+  appearance?: "legacy" | "desk";
+}) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { data, isLoading, error } = useFidelitySettings(companyId);
@@ -102,7 +110,7 @@ export default function FidelityProgramSettings({ companyId }: { companyId: numb
   });
 
   return (
-    <Card>
+    <Card className={cn(appearance === "desk" && liquidGlass)}>
       <CardHeader>
         <CardTitle className="text-base">Points program</CardTitle>
         <CardDescription>

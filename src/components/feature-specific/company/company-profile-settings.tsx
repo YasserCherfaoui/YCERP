@@ -21,6 +21,8 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { liquidGlass } from "@/components/feature-specific/crm/crm-theme";
+import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { UpdateCompanySchema, updateCompanySchema } from "@/schemas/company";
 import { updateCompany } from "@/services/company-service";
@@ -30,7 +32,11 @@ import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { useSelector } from "react-redux";
 
-export default function CompanyProfileSettings() {
+export default function CompanyProfileSettings({
+  appearance = "legacy",
+}: {
+  appearance?: "legacy" | "desk";
+}) {
   const company = useSelector((state: RootState) => state.company.company);
   const dispatch = useAppDispatch();
   const { toast } = useToast();
@@ -75,7 +81,12 @@ export default function CompanyProfileSettings() {
   if (!company) return null;
 
   return (
-    <Card className="w-full rounded-lg border border-border bg-card text-card-foreground shadow-sm">
+    <Card
+      className={cn(
+        "w-full rounded-lg border border-border bg-card text-card-foreground shadow-sm",
+        appearance === "desk" && liquidGlass,
+      )}
+    >
       <CardHeader>
         <CardTitle className="text-base">Company profile</CardTitle>
         <CardDescription>Legal identity, branding, and how this company appears in the app.</CardDescription>

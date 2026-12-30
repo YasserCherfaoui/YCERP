@@ -1,4 +1,5 @@
 import { RootState } from "@/app/store";
+import { UiModeToggleButton } from "@/components/common/ui-mode-toggle-button";
 import CompanyProfileSettings from "@/components/feature-specific/company/company-profile-settings";
 import CompanySettingsShortcuts from "@/components/feature-specific/company/company-settings-shortcuts";
 import VipFranchiseOfferSettings from "@/components/feature-specific/company/vip-franchise-offer-settings";
@@ -9,7 +10,11 @@ import { ArrowLeft } from "lucide-react";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 
-export default function CompanySettingsPage() {
+export default function CompanySettingsPage({
+  onSwitchView,
+}: {
+  onSwitchView?: () => void;
+}) {
   const navigate = useNavigate();
   const company = useSelector((state: RootState) => state.company.company);
 
@@ -19,11 +24,12 @@ export default function CompanySettingsPage() {
 
   return (
     <div className="flex flex-col gap-10 p-4 md:p-6 max-w-2xl mx-auto w-full pb-16">
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <Button variant="outline" size="sm" onClick={() => navigate(`/company/${company.ID}`)}>
           <ArrowLeft className="h-4 w-4 mr-2" aria-hidden />
           Back to control panel
         </Button>
+        <UiModeToggleButton mode="legacy" onSwitchView={onSwitchView} />
       </div>
       <header>
         <h1 className="text-2xl font-semibold tracking-tight text-foreground">Company settings</h1>

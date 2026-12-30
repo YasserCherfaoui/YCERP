@@ -40,7 +40,7 @@ import CompanyAffiliatesPage from "@/pages/dashboard/company/company-affiliates-
 import CompanyAlgiersSalesSwitchPage from "@/pages/dashboard/company/company-algiers-sales-switch-page";
 import CompanyBillsSwitchPage from "@/pages/dashboard/company/company-bills-switch-page";
 import CompanyControlPanelSwitchPage from "@/pages/dashboard/company/company-control-panel-switch-page";
-import CompanySettingsPage from "@/pages/dashboard/company/company-settings-page";
+import CompanySettingsSwitchPage from "@/pages/dashboard/company/company-settings-switch-page";
 import CompanyFranchiseBillsPage from "@/pages/dashboard/company/company-franchise-bills-page";
 import CompanyFranchiseInventoryPage from "@/pages/dashboard/company/company-franchise-inventory-page";
 import CompanyFranchisePage from "@/pages/dashboard/company/company-franchise-page";
@@ -283,7 +283,7 @@ export default function AppRouter() {
             <Route index element={<CompanyPage />} />
             <Route path=":companyID" element={<CompanyLayout />}>
               <Route index element={<CompanyControlPanelSwitchPage />} />
-              <Route path="settings" element={<CompanySettingsPage />} />
+              <Route path="settings" element={<CompanySettingsSwitchPage />} />
               <Route path="franchises">
                 <Route index element={<CompanyFranchisesSwitchPage />} />
                 <Route path=":franchiseID" element={<SuperFranchiseRoute />}>

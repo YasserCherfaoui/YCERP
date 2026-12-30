@@ -6,6 +6,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { liquidGlass } from "@/components/feature-specific/crm/crm-theme";
+import { cn } from "@/lib/utils";
 import { BellRing, ChevronRight, MessageSquare, ShoppingBag, Users } from "lucide-react";
 import { Link } from "react-router-dom";
 
@@ -36,9 +38,20 @@ const links = [
   },
 ] as const;
 
-export default function CompanySettingsShortcuts({ companyId }: { companyId: number }) {
+export default function CompanySettingsShortcuts({
+  companyId,
+  appearance = "legacy",
+}: {
+  companyId: number;
+  appearance?: "legacy" | "desk";
+}) {
   return (
-    <Card className="w-full rounded-lg border border-border bg-card shadow-sm">
+    <Card
+      className={cn(
+        "w-full rounded-lg border border-border bg-card shadow-sm",
+        appearance === "desk" && liquidGlass,
+      )}
+    >
       <CardHeader>
         <CardTitle className="text-base">More in this company</CardTitle>
         <CardDescription>Jump to other areas that behave like settings or company-wide configuration.</CardDescription>
