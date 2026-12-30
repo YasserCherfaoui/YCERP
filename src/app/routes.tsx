@@ -80,7 +80,7 @@ import ExpensesPage from "@/pages/dashboard/company/expenses-page";
 import ExpensesRecurringPage from "@/pages/dashboard/company/expenses-recurring-page";
 import ExpensesReportsPage from "@/pages/dashboard/company/expenses-reports-page";
 import IamSwitchPage from "@/pages/dashboard/company/iam-switch-page";
-import IssuesPage from "@/pages/dashboard/company/issues-page";
+import IssuesSwitchPage from "@/pages/dashboard/company/issues-switch-page";
 import OrderTicketsPage from "@/pages/dashboard/company/order-tickets-page";
 import RentUtilitiesPage from "@/pages/dashboard/company/rent-utilities-page";
 import ReturnsPage from "@/pages/dashboard/company/returns-page";
@@ -264,7 +264,7 @@ export default function AppRouter() {
               path="ship-from-store"
               element={<Navigate to="franchise-fulfillment?tab=shipments" replace />}
             />
-            <Route path="issues" element={<IssuesPage />} />
+            <Route path="issues" element={<IssuesSwitchPage />} />
             <Route path="crm">
               <Route path="customers" element={<CustomersPage />} />
               <Route path="customers/:phone" element={<CustomerDetailPage />} />
@@ -341,7 +341,7 @@ export default function AppRouter() {
                 path="inventory-analytics"
                 element={<CompanyInventoryAnalyticsPage />}
               />
-              <Route path="issues" element={<IssuesPage />} />
+              <Route path="issues" element={<IssuesSwitchPage />} />
               <Route path="delivery">
                 <Route index element={<DeliveryListPage />} />
                 <Route path=":id" element={<DeliveryDashboardPage />} />
