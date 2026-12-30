@@ -81,7 +81,7 @@ import ExpensesRecurringPage from "@/pages/dashboard/company/expenses-recurring-
 import ExpensesReportsPage from "@/pages/dashboard/company/expenses-reports-page";
 import IamSwitchPage from "@/pages/dashboard/company/iam-switch-page";
 import IssuesSwitchPage from "@/pages/dashboard/company/issues-switch-page";
-import OrderTicketsPage from "@/pages/dashboard/company/order-tickets-page";
+import OrderTicketsSwitchPage from "@/pages/dashboard/company/order-tickets-switch-page";
 import RentUtilitiesPage from "@/pages/dashboard/company/rent-utilities-page";
 import ReturnsPage from "@/pages/dashboard/company/returns-page";
 import SalariesPage from "@/pages/dashboard/company/salaries-page";
@@ -234,7 +234,7 @@ export default function AppRouter() {
               </Route>
 
             </Route>
-            <Route path="order-tickets" element={<OrderTicketsPage />} />
+            <Route path="order-tickets" element={<OrderTicketsSwitchPage />} />
             <Route path="missing-variants" element={<CompanyMissingVariantsPage />} />
             <Route path="pickup-requests" element={<CompanyPickupRequestsPage />} />
             <Route path="stock-reconciliation" element={<CompanyStockReconciliationPage />} />
@@ -347,7 +347,7 @@ export default function AppRouter() {
                 <Route path=":id" element={<DeliveryDashboardPage />} />
                 <Route path=":id/employees/:employeeId" element={<DeliveryEmployeeProfilePage />} />
               </Route>
-              <Route path="order-tickets" element={<OrderTicketsPage />} />
+              <Route path="order-tickets" element={<OrderTicketsSwitchPage />} />
               <Route path="missing-variants" element={<CompanyMissingVariantsPage />} />
               <Route path="pickup-requests" element={<CompanyPickupRequestsPage />} />
               <Route path="stock-reconciliation" element={<CompanyStockReconciliationPage />} />

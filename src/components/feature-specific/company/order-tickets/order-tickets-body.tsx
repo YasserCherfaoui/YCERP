@@ -1,6 +1,8 @@
 import { RootState } from "@/app/store";
+import { liquidGlass } from "@/components/feature-specific/crm/crm-theme";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { DataTable } from "@/components/ui/data-table";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -14,7 +16,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ColumnDef } from "@tanstack/react-table";
 import { format } from "date-fns";
 import { CalendarIcon } from "lucide-react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { DateRange } from "react-day-picker";
 import { FiMessageCircle, FiPlus, FiTag, FiTrash2 } from "react-icons/fi";
 import { useSelector } from "react-redux";
@@ -23,7 +25,11 @@ import IssuesReplyDialog from "../issues/issues-reply-dialog";
 import { AddClientStatusDialog } from "./add-client-status-dialog";
 import ClientStatusDetailsDialog from "./client-status-details-dialog";
 
-export default function OrderTicketsBody() {
+export default function OrderTicketsBody({
+  appearance = "legacy",
+}: {
+  appearance?: "legacy" | "desk";
+}) {
   // Support both company users and moderators
   const companyFromCompanyState = useSelector((state: RootState) => state.company.company);
   const companyFromUserState = useSelector((state: RootState) => state.user.company);
@@ -257,10 +263,30 @@ export default function OrderTicketsBody() {
     setWooOrderCreatedDateRange(undefined);
   };
 
+  const isDesk = appearance === "desk";
+
+  const wrapTable = (title: string, description: string, table: ReactNode) => {
+    if (!isDesk) return table;
+    return (
+      <Card className={cn("overflow-hidden", liquidGlass)}>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base">{title}</CardTitle>
+          <CardDescription>{description}</CardDescription>
+        </CardHeader>
+        <CardContent className="pt-0">{table}</CardContent>
+      </Card>
+    );
+  };
+
   return (
     <div className="w-full">
       {/* Filter Controls */}
-      <div className="flex items-center gap-4 mb-4 p-4 rounded-lg">
+      <div
+        className={cn(
+          "flex flex-wrap items-center gap-4 mb-4 p-4 rounded-lg",
+          isDesk && liquidGlass,
+        )}
+      >
         <div className="flex items-center gap-2">
           <span className="text-sm font-medium">Qualification:</span>
           <Select
@@ -432,11 +458,15 @@ export default function OrderTicketsBody() {
           <TabsTrigger value="solved">Solved Tickets</TabsTrigger>
         </TabsList>
       <TabsContent value="unsolved">
-        <DataTable
-          columns={columns}
-          data={unsolved}
-          searchColumn="phone_number"
-        />
+        {wrapTable(
+          "Unsolved",
+          `${unsolved.length.toLocaleString()} tickets waiting for a reply`,
+          <DataTable
+            columns={columns}
+            data={unsolved}
+            searchColumn="phone_number"
+          />,
+        )}
         <IssuesReplyDialog
           open={!!replyTicket}
           onClose={() => setReplyTicket(null)}
@@ -464,11 +494,15 @@ export default function OrderTicketsBody() {
         />
       </TabsContent>
       <TabsContent value="solved">
-        <DataTable
-          columns={columns}
-          data={solved}
-          searchColumn="phone_number"
-        />
+        {wrapTable(
+          "Solved",
+          `${solved.length.toLocaleString()} tickets with a reply`,
+          <DataTable
+            columns={columns}
+            data={solved}
+            searchColumn="phone_number"
+          />,
+        )}
         <AddClientStatusDialog
           open={!!clientStatusTicket}
           setOpen={(open) => !open && setClientStatusTicket(null)}
