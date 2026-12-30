@@ -55,8 +55,8 @@ import WooOrderPage from "@/pages/dashboard/company/woo-order-page";
 import PackingCheckPage from "@/pages/dashboard/company/packing-check-page";
 import CompanyPage from "@/pages/dashboard/company/company-page";
 import CompanyProductsPage from "@/pages/dashboard/company/company-products-page";
-import CompanySalesPage from "@/pages/dashboard/company/company-sales-page";
 import CompanySalesSwitchPage from "@/pages/dashboard/company/company-sales-switch-page";
+import CompanySalesWarehouseSwitchPage from "@/pages/dashboard/company/company-sales-warehouse-switch-page";
 import CompanyStatsPage from "@/pages/dashboard/company/company-stats-page";
 import CompanyBrokenItemsTransfersPage from "@/pages/dashboard/company/company-broken-items-transfers-page";
 import CompanyStockMovementsPage from "@/pages/dashboard/company/company-stock-movements-page";
@@ -315,7 +315,7 @@ export default function AppRouter() {
               <Route path="packing-check" element={<PackingCheckPage />} />
               <Route path="sales">
                 <Route index element={<CompanySalesSwitchPage />} />
-                <Route path="warehouse" element={<CompanySalesPage />} />
+                <Route path="warehouse" element={<CompanySalesWarehouseSwitchPage />} />
                 <Route path="algiers" element={<CompanyAlgiersSalesPage />} />
               </Route>
               <Route
