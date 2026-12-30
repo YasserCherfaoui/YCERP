@@ -4,7 +4,11 @@ import { getSupplier } from "@/services/supplier-service";
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "react-router-dom";
 
-export default function () {
+export default function CompanySupplierPage({
+  onSwitchView,
+}: {
+  onSwitchView?: () => void;
+}) {
   const { supplierID } = useParams();
   const { data } = useQuery({
     queryKey: ["supplier"],
@@ -12,7 +16,11 @@ export default function () {
   });
   return (
     <div className="p-4">
-      {data?.data != null ? <SupplierAppBar supplier={data?.data} /> : <></>}
+      {data?.data != null ? (
+        <SupplierAppBar supplier={data.data} onSwitchView={onSwitchView} />
+      ) : (
+        <></>
+      )}
       <CompanySupplierBillsTable />
     </div>
   );

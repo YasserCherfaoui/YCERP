@@ -72,7 +72,7 @@ import CompanyStockAlertsHistoryPage from "@/pages/dashboard/company/company-sto
 import CompanyStockAlertsNotificationsPage from "@/pages/dashboard/company/company-stock-alerts-notifications-page";
 import CompanyStockAlertsPage from "@/pages/dashboard/company/company-stock-alerts-page";
 import WhatsAppSettingsPage from "@/pages/dashboard/company/whatsapp-settings-page";
-import CompanySupplierPage from "@/pages/dashboard/company/company-supplier-page";
+import CompanySupplierSwitchPage from "@/pages/dashboard/company/company-supplier-switch-page";
 import CompanySuppliersSwitchPage from "@/pages/dashboard/company/company-suppliers-switch-page";
 import CompanyUnknownReturnsSwitchPage from "@/pages/dashboard/company/company-unknown-returns-switch-page";
 import ExchangeRatesPage from "@/pages/dashboard/company/exchange-rates-page";
@@ -201,7 +201,7 @@ export default function AppRouter() {
             <Route path="bills" element={<CompanyBillsSwitchPage />} />
             <Route path="suppliers">
               <Route index element={<CompanySuppliersSwitchPage />} />
-              <Route path=":supplierID" element={<CompanySupplierPage />} />
+              <Route path=":supplierID" element={<CompanySupplierSwitchPage />} />
             </Route>
             <Route
               path="unknown-returns"
@@ -308,7 +308,7 @@ export default function AppRouter() {
               <Route path="bills" element={<CompanyBillsSwitchPage />} />
               <Route path="suppliers">
                 <Route index element={<CompanySuppliersSwitchPage />} />
-                <Route path=":supplierID" element={<CompanySupplierPage />} />
+                <Route path=":supplierID" element={<CompanySupplierSwitchPage />} />
               </Route>
               <Route path="orders" element={<CompanyOrdersSwitchPage />} />
               <Route path="orders/:orderID" element={<WooOrderPage />} />

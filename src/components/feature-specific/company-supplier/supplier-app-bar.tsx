@@ -1,5 +1,6 @@
 import { RootState } from "@/app/store";
 import AppBarBackButton from "@/components/common/app-bar-back-button";
+import { UiModeToggleButton } from "@/components/common/ui-mode-toggle-button";
 import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { SupplierResponse } from "@/models/data/supplier.model";
 import { useSelector } from "react-redux";
@@ -8,9 +9,10 @@ import RecordPaymentDialog from "./record-payment-dialog";
 
 interface Props {
   supplier: SupplierResponse;
+  onSwitchView?: () => void;
 }
 
-export default function ({ supplier }: Props) {
+export default function ({ supplier, onSwitchView }: Props) {
   const companyFromStore = useSelector((state: RootState) => state.company.company);
   const userCompany = useSelector((state: RootState) => state.user.company);
   const { pathname } = useLocation();
@@ -25,8 +27,11 @@ export default function ({ supplier }: Props) {
             {company?.company_name} &gt; Suppliers &gt; {supplier.supplier.name}
           </span>
         </div>
-        <div className={`flex gap-2 sm:gap-4 ${isModerator ? "hidden" : ""}`}>
-          <RecordPaymentDialog supplier={supplier} />
+        <div className="flex flex-wrap items-center gap-2 sm:gap-4">
+          <UiModeToggleButton mode="legacy" onSwitchView={onSwitchView} />
+          <div className={`flex gap-2 sm:gap-4 ${isModerator ? "hidden" : ""}`}>
+            <RecordPaymentDialog supplier={supplier} />
+          </div>
         </div>
       </div>
       <div className={`grid grid-cols-1 gap-2 sm:grid-cols-3 ${isModerator ? "hidden" : ""}`}>
