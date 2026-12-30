@@ -38,7 +38,7 @@ import CompanyAffiliateApplicationsPage from "@/pages/dashboard/company/company-
 import CompanyAffiliateDetailsPage from "@/pages/dashboard/company/company-affiliate-details-page";
 import CompanyAffiliatesPage from "@/pages/dashboard/company/company-affiliates-page";
 import CompanyAlgiersSalesSwitchPage from "@/pages/dashboard/company/company-algiers-sales-switch-page";
-import CompanyBillsPage from "@/pages/dashboard/company/company-bills-page";
+import CompanyBillsSwitchPage from "@/pages/dashboard/company/company-bills-switch-page";
 import CompanyControlPanelSwitchPage from "@/pages/dashboard/company/company-control-panel-switch-page";
 import CompanySettingsPage from "@/pages/dashboard/company/company-settings-page";
 import CompanyFranchiseBillsPage from "@/pages/dashboard/company/company-franchise-bills-page";
@@ -198,7 +198,7 @@ export default function AppRouter() {
               <Route path="algiers" element={<UserAlgiersSalesPage />} />
             </Route>
             <Route path="warehouse" element={<WarehousePage />} />
-            <Route path="bills" element={<CompanyBillsPage />} />
+            <Route path="bills" element={<CompanyBillsSwitchPage />} />
             <Route path="suppliers">
               <Route index element={<CompanySuppliersPage />} />
               <Route path=":supplierID" element={<CompanySupplierPage />} />
@@ -305,7 +305,7 @@ export default function AppRouter() {
               </Route>
               <Route path="warehouse" element={<WarehousePage />} />
               <Route path="products" element={<CompanyProductsPage />} />
-              <Route path="bills" element={<CompanyBillsPage />} />
+              <Route path="bills" element={<CompanyBillsSwitchPage />} />
               <Route path="suppliers">
                 <Route index element={<CompanySuppliersPage />} />
                 <Route path=":supplierID" element={<CompanySupplierPage />} />

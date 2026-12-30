@@ -1,6 +1,8 @@
 import { RootState } from "@/app/store";
 import { ExitBillDisplayStatus } from "@/components/feature-specific/bills/exit-bill-status-badge";
+import { liquidGlass } from "@/components/feature-specific/crm/crm-theme";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { DataTable } from "@/components/ui/data-table";
 import { DatePickerWithRange } from "@/components/ui/date-range-picker";
 import { Label } from "@/components/ui/label";
@@ -12,6 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
 import { PaginationMeta } from "@/models/responses/company-stats.model";
 import { getCompanyExitBills } from "@/services/bill-service";
 import { getMyCompanyFranchises } from "@/services/franchise-service";
@@ -35,7 +38,12 @@ const STATUS_OPTIONS: { value: "all" | ExitBillDisplayStatus; label: string }[] 
     { value: "acquired", label: "Acquired" },
   ];
 
-export default function () {
+export default function ({
+  appearance = "legacy",
+}: {
+  appearance?: "legacy" | "desk";
+}) {
+  const isDesk = appearance === "desk";
   const companyFromStore = useSelector(
     (state: RootState) => state.company.company
   );
@@ -129,26 +137,8 @@ export default function () {
 
   if (!company) return null;
 
-  if (isLoading && !data) {
-    return (
-      <div
-        className="flex flex-1 flex-col gap-3"
-        aria-busy="true"
-        aria-label="Loading bills"
-      >
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <Skeleton className="h-11 w-full" />
-          <Skeleton className="h-11 w-full" />
-          <Skeleton className="h-20 w-full xl:col-span-2" />
-        </div>
-        <Skeleton className="h-14 w-full" />
-        <Skeleton className="min-h-64 w-full flex-1 rounded-md" />
-      </div>
-    );
-  }
-
-  return (
-    <div className="flex min-h-0 flex-1 flex-col">
+  const filters = (
+    <>
       <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <div className="space-y-1.5">
           <Label htmlFor="bills-franchise-filter">Franchise</Label>
@@ -227,23 +217,75 @@ export default function () {
           </Button>
         </div>
       ) : null}
+    </>
+  );
 
+  const table = (
+    <div
+      className={isFetching && data ? "min-h-0 flex-1 opacity-70" : "min-h-0 flex-1"}
+      aria-busy={isFetching}
+    >
+      <DataTable
+        searchColumn="bill_number"
+        searchPlaceholder="Search bill number..."
+        columns={companyBillColumns}
+        data={bills}
+        paginationMeta={paginationMeta}
+        currentPage={currentPage}
+        onPageChange={setCurrentPage}
+        searchValue={searchValue}
+        onSearchChange={setSearchValue}
+      />
+    </div>
+  );
+
+  if (isLoading && !data) {
+    return (
       <div
-        className={isFetching && data ? "min-h-0 flex-1 opacity-70" : "min-h-0 flex-1"}
-        aria-busy={isFetching}
+        className="flex flex-1 flex-col gap-3"
+        aria-busy="true"
+        aria-label="Loading bills"
       >
-        <DataTable
-          searchColumn="bill_number"
-          searchPlaceholder="Search bill number..."
-          columns={companyBillColumns}
-          data={bills}
-          paginationMeta={paginationMeta}
-          currentPage={currentPage}
-          onPageChange={setCurrentPage}
-          searchValue={searchValue}
-          onSearchChange={setSearchValue}
-        />
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <Skeleton className="h-11 w-full" />
+          <Skeleton className="h-11 w-full" />
+          <Skeleton className="h-20 w-full xl:col-span-2" />
+        </div>
+        <Skeleton className="h-14 w-full" />
+        <Skeleton className="min-h-64 w-full flex-1 rounded-md" />
       </div>
+    );
+  }
+
+  if (isDesk) {
+    return (
+      <div className="flex min-h-0 flex-1 flex-col gap-4">
+        <Card className={cn("overflow-hidden", liquidGlass)} aria-label="Filters">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base">Find bills</CardTitle>
+            <CardDescription>Filter by franchise, status, and date.</CardDescription>
+          </CardHeader>
+          <CardContent>{filters}</CardContent>
+        </Card>
+        <Card className={cn("overflow-hidden", liquidGlass)}>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base">Exit bills</CardTitle>
+            <CardDescription>
+              {pagination?.total != null
+                ? `${pagination.total.toLocaleString()} bills`
+                : "Franchise exit bills"}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="pt-0">{table}</CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      {filters}
+      {table}
     </div>
   );
 }
