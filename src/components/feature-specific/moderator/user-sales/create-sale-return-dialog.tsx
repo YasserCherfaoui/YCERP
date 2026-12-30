@@ -6,6 +6,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { FidelityReturnPreview } from "@/components/feature-specific/fidelity/fidelity-return-preview";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -314,6 +315,12 @@ export default function ({ sale }: Props) {
             </Accordion>
           </ScrollArea>
         </Form>
+        <FidelityReturnPreview
+          companyId={sale.company_id ?? company?.ID}
+          saleId={sale.ID}
+          values={form.watch()}
+          enabled={open}
+        />
         <DialogFooter>
           <Button variant={"outline"} onClick={() => setOpen(false)}>
             Cancel

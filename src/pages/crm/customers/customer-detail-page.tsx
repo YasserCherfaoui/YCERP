@@ -1,6 +1,7 @@
 import { RootState } from "@/app/store";
 import CrmBackdrop from "@/components/feature-specific/crm/crm-backdrop";
 import CustomerHistoryCard from "@/components/feature-specific/crm/customer-history-card";
+import CustomerFidelityCard from "@/components/feature-specific/fidelity/customer-fidelity-card";
 import EditCustomerDialog from "@/components/feature-specific/crm/edit-customer-dialog";
 import {
   avatarTone,
@@ -337,6 +338,7 @@ export default function CustomerDetailPage() {
               orderPath={orderPath}
               allowOrderDetails={!isFranchiseRoute}
             />
+            {companyId && <CustomerFidelityCard companyId={companyId} phone={customer.phone} />}
           </div>
 
           <div className="space-y-4">

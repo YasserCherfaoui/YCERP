@@ -22,6 +22,8 @@ import { useMemo } from "react";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 
+const FIDELITY_OTP_ACTION = "fidelity_portal_otp";
+
 const ACTIONS = [
   {
     value: "client_status_created",
@@ -32,6 +34,12 @@ const ACTIONS = [
     value: "supplier_bill_created",
     label: "Supplier Bill Created",
     description: "Template to send when a supplier bill is created",
+  },
+  {
+    value: FIDELITY_OTP_ACTION,
+    label: "Fidelity Portal Login Code",
+    description:
+      "Sends customers their one-time code. Choose an approved template of the Authentication category.",
   },
 ];
 
@@ -436,7 +444,8 @@ function ActionCard({
                   </Select>
                 </div>
 
-                {selectedTemplate && templateParams.length > 0 && (
+                {/* The login code fills the template by itself. */}
+                {selectedTemplate && templateParams.length > 0 && action.value !== FIDELITY_OTP_ACTION && (
                   <div className="space-y-4">
                     <div>
                       <Label>Parameter mappings</Label>

@@ -18,7 +18,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Table,
   TableBody,
@@ -84,7 +83,7 @@ function LineItemsTable({
   }
   const showAmount = rows.some((r) => r.amount !== undefined);
   return (
-    <div className={cn(glassSurface, "overflow-hidden")}>
+    <div className={cn(glassSurface, "overflow-x-auto")}>
       <Table>
         <TableHeader>
           <TableRow>
@@ -352,6 +351,7 @@ function titleForType(referenceType: string, referenceId: number) {
     broken_item_transfer_heal: "Broken Item Transfer Heal",
     ship_from_store: "Ship From Store",
     inventory_item: "Inventory Item",
+    stock_reconciliation_request: "Stock Reconciliation Request",
   };
   return `${labels[referenceType] ?? referenceType} #${referenceId}`;
 }
@@ -415,7 +415,7 @@ export default function TransactionReferenceDetailsDialog({
             </div>
           </div>
         </DialogHeader>
-        <ScrollArea className="max-h-[60vh]">
+        <div className="min-h-0 flex-1 overflow-y-auto">
           <div className="p-5">
             {isLoading && (
               <div className="flex justify-center py-8">
@@ -434,7 +434,7 @@ export default function TransactionReferenceDetailsDialog({
               <p className="text-sm text-muted-foreground">No order details available.</p>
             )}
           </div>
-        </ScrollArea>
+        </div>
         <DialogFooter className={glassDialogFooter}>
           <Button variant="ghost" onClick={() => onOpenChange(false)}>
             Close

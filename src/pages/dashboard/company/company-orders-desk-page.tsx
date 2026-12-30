@@ -4,6 +4,7 @@ import { ProductVariantCombobox } from "@/components/feature-specific/company-pr
 import BulkOperationsDialog from "@/components/feature-specific/orders/bulk-operations-dialog";
 import CreateOrderFromScratchDialog from "@/components/feature-specific/orders/create-order-from-scratch-dialog.tsx";
 import CreateRandomOrdersDevButton from "@/components/feature-specific/orders/create-random-orders-dev-dialog";
+import CustomerPhoneHover from "@/components/feature-specific/orders/customer-phone-hover";
 import DeclareExchangeDialog from "@/components/feature-specific/orders/declare-exchange-dialog";
 import DeletedParcelReconciliationDialog from "@/components/feature-specific/orders/deleted-parcel-reconciliation-dialog";
 import ImportOrdersCSVDialog from "@/components/feature-specific/orders/import-orders-csv-dialog";
@@ -323,7 +324,7 @@ const deskColumns: ColumnDef<WooOrder>[] = [
         <div className="min-w-[11rem] space-y-1">
           <div className="text-sm font-semibold leading-5">{order.shipping_name || order.billing_name || "—"}</div>
           <div className="flex flex-wrap items-center gap-1.5 text-sm tabular-nums text-foreground/80">
-            <span>{order.customer_phone || "—"}</span>
+            <CustomerPhoneHover phone={order.customer_phone} companyId={order.company_id} />
             {order.customer_phone_count && order.customer_phone_count > 1 && (
               <Badge variant="outline">×{order.customer_phone_count}</Badge>
             )}

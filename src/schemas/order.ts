@@ -41,6 +41,7 @@ export const createOrderSchema = z.object({
   ship_from_franchise: z.boolean().optional().default(false),
   franchise_id: z.number().optional(),
   apply_djezzy_discount: z.boolean().optional().default(false),
+  fidelity_coupon_code: z.string().optional(),
 }).superRefine((data, ctx) => {
   if (data.shipping_provider === 'yalidine' || data.shipping_provider === 'noest') {
     if (data.delivery_type === 'home' && !data.selected_commune) {

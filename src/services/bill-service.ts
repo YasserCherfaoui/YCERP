@@ -252,14 +252,25 @@ export const getPendingBillIssues = async (): Promise<APIResponse<BillIssue[]>> 
     return response.json();
 };
 
-export const approveBillIssue = async (billIssueID: number, adminNote: string): Promise<APIResponse<BillIssue>> => {
+export interface ApproveBillIssuePayload {
+    admin_note: string;
+    missing_resolution?: "leave_deducted" | "restore_company";
+    extra_resolution?: "ignore" | "keep_franchise_only" | "keep_and_deduct_company";
+    record_broken_items?: boolean;
+}
+
+export const approveBillIssue = async (
+    billIssueID: number,
+    payload: ApproveBillIssuePayload | string
+): Promise<APIResponse<BillIssue>> => {
+    const body = typeof payload === "string" ? { admin_note: payload } : payload;
     const response = await fetch(`${baseUrl}/bills/issues/${billIssueID}/approve`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${localStorage.getItem('token')}`
         },
-        body: JSON.stringify({ admin_note: adminNote })
+        body: JSON.stringify(body)
     });
 
     if (!response.ok) {

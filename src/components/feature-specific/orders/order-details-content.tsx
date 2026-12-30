@@ -83,6 +83,11 @@ export default function OrderDetailsContent({ order }: { order: WooOrder }) {
                   Djezzy Student (-30%)
                 </Badge>
               )}
+              {order.fidelity_coupon_code && (
+                <Badge className="bg-violet-600 text-white text-[10px] px-1.5 py-0">
+                  Coupon {order.fidelity_coupon_code} (-{order.fidelity_discount || 0})
+                </Badge>
+              )}
             </span>
           </Field>
           <Field label="Payment">{order.payment_method_title || order.payment_method || "—"}</Field>

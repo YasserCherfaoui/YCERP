@@ -20,6 +20,7 @@ export const createSaleSchema = z.object({
     phone_number: z.string().optional(),
     rating: z.number().min(1).max(5).optional().nullable(),
     apply_djezzy_discount: z.boolean().optional().default(false),
+    fidelity_coupon_code: z.string().optional(),
 })
 
 export type CreateSaleSchema = z.infer<typeof createSaleSchema>;

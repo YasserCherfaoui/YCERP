@@ -57,7 +57,7 @@ export default function OrderDetailsDialog({ order, open, setOpen, isDeleted, re
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className={cn("flex max-h-[90vh] max-w-5xl flex-col gap-0 overflow-hidden p-0 sm:p-0", liquidGlass)}>
-        <DialogHeader className="space-y-4 border-b border-white/40 px-5 py-5 pr-12 text-left dark:border-white/10">
+        <DialogHeader className="shrink-0 space-y-4 border-b border-white/40 px-5 py-5 pr-12 text-left dark:border-white/10">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0 space-y-1">
               <DialogTitle className="text-xl">
@@ -78,7 +78,7 @@ export default function OrderDetailsDialog({ order, open, setOpen, isDeleted, re
           </div>
           {!readOnly && <OrderPageActions order={order} />}
         </DialogHeader>
-        <div className="overflow-y-auto px-5 py-5">
+        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5">
           <OrderDetailsContent order={order} />
         </div>
       </DialogContent>

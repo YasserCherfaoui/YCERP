@@ -24,6 +24,8 @@ export interface Return {
     cost: number;
     amount: number;
     previous_discount: number;
+    fidelity_cash_deduction?: number;
+    fidelity_coupon_refund?: number;
     total: number;
     items: ReturnItem[];
     exchange: Exchange | null;

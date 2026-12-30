@@ -1,5 +1,7 @@
 import { RootState } from "@/app/store";
 import { DjezzyStudentDiscountControl } from "@/components/feature-specific/djezzy/djezzy-student-discount-control";
+import { FidelityCouponControl } from "@/components/feature-specific/fidelity/fidelity-coupon-control";
+import { useFidelityCouponAmount } from "@/hooks/use-fidelity";
 import { PairableCombinableProductIcons } from "@/components/feature-specific/products/pairable-combinable-product-icons";
 import { SaleLinePackBadge } from "@/components/feature-specific/products/sale-line-pack-badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -107,8 +109,11 @@ export default function AddFranchiseSaleDialog(props?: AddFranchiseSaleDialogPro
       phone_number: "",
       rating: undefined,
       apply_djezzy_discount: false,
+      fidelity_coupon_code: "",
     },
   });
+  const couponCode = form.watch("fidelity_coupon_code");
+  const couponDiscountOn = useFidelityCouponAmount(franchise.company_id, couponCode);
   const { data: inventory } = useQuery({
     queryKey: ["franchise-inventory", franchise.ID],
     queryFn: () => getFranchiseInventory(franchise.ID),
@@ -279,10 +284,10 @@ export default function AddFranchiseSaleDialog(props?: AddFranchiseSaleDialogPro
         queryKey: ["sales"],
       });
     },
-    onError: () => {
+    onError: (error: Error) => {
       toast({
         title: "Error creating sale",
-        description: "Something went wrong",
+        description: error.message || "Something went wrong",
         variant: "destructive",
       });
     },
@@ -642,8 +647,18 @@ export default function AddFranchiseSaleDialog(props?: AddFranchiseSaleDialogPro
                 ? computeDjezzyDiscount(nonPromoSubtotal).discount
                 : 0;
               const subtotalAmount = cart.subtotal;
+              const couponDiscount = couponDiscountOn(subtotalAmount);
               const netTotal =
-                subtotalAmount - (form.watch("discount") || 0) - djezzyDiscount;
+                subtotalAmount -
+                (form.watch("discount") || 0) -
+                djezzyDiscount -
+                couponDiscount;
+              const couponConflict =
+                applyDjezzy || (form.watch("discount") || 0) !== 0
+                  ? "Remove the other discounts to use a coupon."
+                  : nonPromoSubtotal !== subtotalAmount
+                    ? "A coupon cannot be combined with packs, promotions or reduced prices."
+                    : null;
               const formatMoney = (v: number) =>
                 new Intl.NumberFormat("en-DZ", {
                   style: "currency",
@@ -652,14 +667,28 @@ export default function AddFranchiseSaleDialog(props?: AddFranchiseSaleDialogPro
 
               return (
                 <>
-                  <DjezzyStudentDiscountControl
-                    phone={form.watch("phone_number")}
-                    nonPromoSubtotal={nonPromoSubtotal}
-                    applied={applyDjezzy}
-                    onAppliedChange={(val) =>
-                      form.setValue("apply_djezzy_discount", val)
-                    }
-                  />
+                  {!couponCode && (
+                    <DjezzyStudentDiscountControl
+                      phone={form.watch("phone_number")}
+                      nonPromoSubtotal={nonPromoSubtotal}
+                      applied={applyDjezzy}
+                      onAppliedChange={(val) =>
+                        form.setValue("apply_djezzy_discount", val)
+                      }
+                    />
+                  )}
+                  {!initialFromDeposit && (
+                    <FidelityCouponControl
+                      companyId={franchise.company_id}
+                      code={couponCode}
+                      discount={couponDiscount}
+                      purchaseTotal={subtotalAmount}
+                      conflict={couponConflict}
+                      onCodeChange={(code) =>
+                        form.setValue("fidelity_coupon_code", code)
+                      }
+                    />
+                  )}
                   <div className="grid grid-cols-2 gap-2 w-fit self-end">
                     <div className="text-lg">Amount: </div>
                     <span className="text-lg font-bold">
@@ -686,6 +715,17 @@ export default function AddFranchiseSaleDialog(props?: AddFranchiseSaleDialogPro
                       </>
                     )}
 
+                    {couponCode && (
+                      <>
+                        <div className="text-sm font-medium text-violet-600">
+                          Fidelity coupon:
+                        </div>
+                        <span className="text-sm font-semibold text-violet-600">
+                          -{formatMoney(couponDiscount)}
+                        </span>
+                      </>
+                    )}
+
                     <div className="flex gap-2 items-center text-lg">Discount:</div>
                   <FormField
                     name={`discount`}
@@ -696,6 +736,7 @@ export default function AddFranchiseSaleDialog(props?: AddFranchiseSaleDialogPro
                           <Input
                             className="w-28"
                             {...field}
+                            disabled={Boolean(couponCode)}
                             value={Number.isNaN(field.value) ? 0 : field.value}
                             onChange={(e) => {
                               const value = e.target.value;

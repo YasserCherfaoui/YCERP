@@ -24,10 +24,10 @@ export const glassDialogContent = cn(
 );
 
 export const glassDialogHeaderBase =
-  "space-y-3 border-b border-white/40 bg-gradient-to-r px-5 py-4 pr-12 text-left dark:border-white/10";
+  "shrink-0 space-y-3 border-b border-white/40 bg-gradient-to-r px-5 py-4 pr-12 text-left dark:border-white/10";
 
 export const glassDialogFooter =
-  "gap-2 border-t border-white/40 bg-white/30 px-5 py-3 dark:border-white/10 dark:bg-white/[0.03] sm:space-x-0";
+  "shrink-0 gap-2 border-t border-white/40 bg-white/30 px-5 py-3 dark:border-white/10 dark:bg-white/[0.03] sm:space-x-0";
 
 export const glassSurface =
   "rounded-xl border border-white/50 bg-white/55 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-white/[0.04]";

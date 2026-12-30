@@ -5,6 +5,7 @@ import {
   Apple,
   BarChart3,
   Bell,
+  ClipboardCheck,
   DollarSign,
   Package,
   ReceiptText,
@@ -36,6 +37,7 @@ const menuSections: MenuSection[] = [
     items: [
       { label: "Sales", icon: ShoppingCart, href: "sales" },
       { label: "Inventory", icon: Warehouse, href: "inventory" },
+      { label: "Stock reconciliation", icon: ClipboardCheck, href: "stock-reconciliation" },
       { label: "Bills", icon: ReceiptText, href: "bills" },
       { label: "Products", icon: Apple, href: "products" },
     ],

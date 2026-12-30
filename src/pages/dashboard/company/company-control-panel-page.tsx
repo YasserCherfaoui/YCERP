@@ -12,6 +12,7 @@ import {
   Bell,
   ChartNoAxesCombined,
   ChartPie,
+  ClipboardCheck,
   Contact,
   FileCheck,
   Handshake,
@@ -93,6 +94,7 @@ export default function CompanyControlPanelPage() {
       title: "Stock",
       items: [
         { label: "Missing variants", icon: AlertTriangle, href: "missing-variants" },
+        { label: "Stock reconciliation", icon: ClipboardCheck, href: "stock-reconciliation" },
         { label: "Stock alerts", icon: Bell, href: "stock-alerts" },
         { label: "Unknown returns", icon: Undo2, href: "unknown-returns" },
         { label: "Broken items transfers", icon: PackageX, href: "broken-items-transfers" },
