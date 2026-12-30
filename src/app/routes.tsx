@@ -45,7 +45,7 @@ import CompanyFranchiseBillsPage from "@/pages/dashboard/company/company-franchi
 import CompanyFranchiseInventoryPage from "@/pages/dashboard/company/company-franchise-inventory-page";
 import CompanyFranchisePage from "@/pages/dashboard/company/company-franchise-page";
 import CompanyFranchiseSalesPage from "@/pages/dashboard/company/company-franchise-sales-page";
-import CompanyFranchisesPage from "@/pages/dashboard/company/company-franchises-page";
+import CompanyFranchisesSwitchPage from "@/pages/dashboard/company/company-franchises-switch-page";
 import CompanyInventoryAnalyticsPage from "@/pages/dashboard/company/company-inventory-analytics-page";
 import CompanyMissingVariantsPage from "@/pages/dashboard/company/company-missing-variants-page";
 import CompanyPickupRequestsPage from "@/pages/dashboard/company/company-pickup-requests-page";
@@ -218,7 +218,7 @@ export default function AppRouter() {
             <Route path="products" element={<CompanyProductsPage />} />
             <Route path="mobile" element={<ModeratorMobilePage />} />
             <Route path="franchises">
-              <Route index element={<CompanyFranchisesPage />} />
+              <Route index element={<CompanyFranchisesSwitchPage />} />
               <Route path=":franchiseID" element={<ModFranchiseRoute />}>
                 <Route index element={<CompanyFranchisePage />} />
                 <Route path="sales" element={<CompanyFranchiseSalesPage />} />
@@ -285,7 +285,7 @@ export default function AppRouter() {
               <Route index element={<CompanyControlPanelSwitchPage />} />
               <Route path="settings" element={<CompanySettingsPage />} />
               <Route path="franchises">
-                <Route index element={<CompanyFranchisesPage />} />
+                <Route index element={<CompanyFranchisesSwitchPage />} />
                 <Route path=":franchiseID" element={<SuperFranchiseRoute />}>
                   <Route index element={<CompanyFranchisePage />} />
                   <Route path="sales" element={<CompanyFranchiseSalesPage />} />

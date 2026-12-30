@@ -14,6 +14,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
+import { liquidGlass } from "@/components/feature-specific/crm/crm-theme";
+import { cn } from "@/lib/utils";
 import { ExitBill } from "@/models/data/bill.model";
 import { FRANCHISE_TYPES, Franchise } from "@/models/data/franchise.model";
 import {
@@ -37,9 +39,10 @@ interface Props {
     from: Date | undefined;
     to: Date | undefined;
   };
+  appearance?: "legacy" | "desk";
 }
 
-export default function ({ franchise, preparingExitBills = [], dateRange }: Props) {
+export default function ({ franchise, preparingExitBills = [], dateRange, appearance = "legacy" }: Props) {
   const [open, setOpen] = useState(false);
   const [tokenDialogOpen, setTokenDialogOpen] = useState(false);
   const [generatedToken, setGeneratedToken] = useState<string | null>(null);
@@ -189,7 +192,7 @@ export default function ({ franchise, preparingExitBills = [], dateRange }: Prop
     }
   };
   return (
-    <Card className="p-4 flex flex-col gap-2">
+    <Card className={cn("p-4 flex flex-col gap-2", appearance === "desk" && liquidGlass)}>
       <CardTitle className="text-lg sm:text-xl flex justify-between items-center gap-2">
         <span className="flex min-w-0 flex-1 items-center gap-2">
           <span className="truncate">{franchise.name}</span>

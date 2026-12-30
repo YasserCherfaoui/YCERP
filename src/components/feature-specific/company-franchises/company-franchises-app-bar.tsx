@@ -1,4 +1,5 @@
 import { RootState } from "@/app/store";
+import { UiModeToggleButton } from "@/components/common/ui-mode-toggle-button";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import { useSelector } from "react-redux";
@@ -6,7 +7,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import AddFranchiseAdminForm from "./add-franchise-admin-form";
 import AddFranchiseForm from "./add-franchise-form";
 
-export default function () {
+export default function ({ onSwitchView }: { onSwitchView?: () => void }) {
   const companyFromStore = useSelector((state: RootState) => state.company.company);
   const userCompany = useSelector((state: RootState) => state.user.company);
   const navigate = useNavigate();
@@ -27,9 +28,12 @@ export default function () {
           {company.company_name} &gt; Franchises
         </div>
       </div>
-      <div className={`flex flex-wrap gap-2 ${isModerator ? "hidden" : ""}`}>
-        <AddFranchiseAdminForm />
-        <AddFranchiseForm />
+      <div className="flex flex-wrap items-center gap-2">
+        <UiModeToggleButton mode="legacy" onSwitchView={onSwitchView} />
+        <div className={`flex flex-wrap gap-2 ${isModerator ? "hidden" : ""}`}>
+          <AddFranchiseAdminForm />
+          <AddFranchiseForm />
+        </div>
       </div>
     </div>
   );

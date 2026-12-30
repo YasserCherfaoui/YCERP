@@ -12,7 +12,11 @@ import DateRangePickerCard from "./date-range-picker-card";
 import FranchiseCard from "./franchise-card";
 import SummaryInsights from "./summary-insights";
 
-export default function () {
+export default function ({
+  appearance = "legacy",
+}: {
+  appearance?: "legacy" | "desk";
+}) {
   let company = useSelector((state: RootState) => state.company.company);
   const { pathname } = useLocation();
   const isModerator = pathname.includes("moderator");
@@ -61,7 +65,8 @@ export default function () {
         <>
           <DateRangePickerCard 
             dateRange={dateRange} 
-            onDateRangeChange={setDateRange} 
+            onDateRangeChange={setDateRange}
+            appearance={appearance}
           />
           {dateRange?.from && dateRange?.to && data?.data && (
             <SummaryInsights 
@@ -69,7 +74,8 @@ export default function () {
               dateRange={{
                 from: dateRange.from,
                 to: dateRange.to
-              }} 
+              }}
+              appearance={appearance}
             />
           )}
         </>
@@ -86,6 +92,7 @@ export default function () {
               from: dateRange.from,
               to: dateRange.to
             } : undefined}
+            appearance={appearance}
           />
         ))}
       </div>

@@ -1,16 +1,19 @@
+import { liquidGlass } from "@/components/feature-specific/crm/crm-theme";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DatePickerWithRange } from "@/components/ui/date-range-picker";
+import { cn } from "@/lib/utils";
 import { Calendar } from "lucide-react";
 import { DateRange } from "react-day-picker";
 
 interface DateRangePickerCardProps {
   dateRange: DateRange | undefined;
   onDateRangeChange: (dateRange: DateRange | undefined) => void;
+  appearance?: "legacy" | "desk";
 }
 
-export default function DateRangePickerCard({ dateRange, onDateRangeChange }: DateRangePickerCardProps) {
+export default function DateRangePickerCard({ dateRange, onDateRangeChange, appearance = "legacy" }: DateRangePickerCardProps) {
   return (
-    <Card className="mb-6">
+    <Card className={cn("mb-6", appearance === "desk" && liquidGlass)}>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Calendar className="h-5 w-5" />
