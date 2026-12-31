@@ -1,5 +1,5 @@
 import { baseUrl } from "@/app/constants";
-import { Return } from "@/models/data/return.model";
+import { CrossFranchiseSale, Return } from "@/models/data/return.model";
 import { APIResponse } from "@/models/responses/api-response.model";
 import { CreateSaleReturnSchema, CreateUnknownReturnSchema, UpdateReturnSchema } from "@/schemas/return-schema";
 
@@ -42,6 +42,28 @@ export const createFranchiseReturnSale = async (data: CreateSaleReturnSchema) =>
     const createdReturn = await response.json();
     return createdReturn;
 }
+
+export const lookupCrossFranchiseSales = async (
+    query: string
+): Promise<APIResponse<CrossFranchiseSale[]>> => {
+    const response = await fetch(
+        `${baseUrl}/franchise/cross-returns/lookup-sales?query=${encodeURIComponent(query)}`,
+        {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${localStorage.getItem('token')}`,
+            },
+        }
+    );
+
+    if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.message || "Failed to look up cross-franchise sales.");
+    }
+
+    return response.json();
+};
 
 export const updateFranchiseReturnSale = async (data: UpdateReturnSchema) => {
     const response = await fetch(`${baseUrl}/returns/${data.id}`, {

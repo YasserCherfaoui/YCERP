@@ -86,9 +86,11 @@ export interface FranchiseTotals {
 export interface FranchiseSalesTotals {
     total_amount: number;
     total_franchise_price: number;
+    franchise_benefit?: number;
     total_benefit: number;
     total_exchanges_amount: number;
     total_returns_amount: number;
+    inter_franchise_returns_amount?: number;
     sales_count?: number;
     sales_amount?: number;
     returns_count?: number;

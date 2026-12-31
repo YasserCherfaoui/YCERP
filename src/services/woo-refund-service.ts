@@ -98,6 +98,7 @@ export const listFranchiseWooRefunds = async (params?: {
 };
 
 export const listCompanyWooRefunds = async (params?: {
+  company_id?: number;
   franchise_id?: number;
   woo_order_id?: number;
   reimbursement_status?: string;
@@ -105,6 +106,9 @@ export const listCompanyWooRefunds = async (params?: {
   offset?: number;
 }): Promise<APIResponse<FranchiseWooRefund[]>> => {
   const qs = new URLSearchParams();
+  if (params?.company_id != null) {
+    qs.set("company_id", String(params.company_id));
+  }
   if (params?.franchise_id != null) {
     qs.set("franchise_id", String(params.franchise_id));
   }
@@ -130,10 +134,13 @@ export const listCompanyWooRefunds = async (params?: {
 
 export const markCompanyWooRefundReimbursed = async (
   refundId: number,
-  body?: { payment_reference?: string }
+  body?: { payment_reference?: string },
+  companyId?: number
 ): Promise<APIResponse<FranchiseWooRefund>> => {
+  const qs =
+    companyId != null ? `?company_id=${encodeURIComponent(String(companyId))}` : "";
   const response = await fetch(
-    `${baseUrl}/franchise-fulfillment/woo-refunds/${refundId}/mark-reimbursed`,
+    `${baseUrl}/franchise-fulfillment/woo-refunds/${refundId}/mark-reimbursed${qs}`,
     {
       method: "POST",
       headers: authHeaders(),

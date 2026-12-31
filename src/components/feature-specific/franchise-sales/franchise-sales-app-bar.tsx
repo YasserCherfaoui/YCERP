@@ -1,6 +1,7 @@
 import { RootState } from "@/app/store";
 import AppBarBackButton from "@/components/common/app-bar-back-button";
 import AddFranchiseSaleDialog from "@/components/feature-specific/franchise-sales/add-franchise-sale-dialog";
+import { CrossFranchiseReturnDialog } from "@/components/feature-specific/franchise-sales/cross-franchise-return-dialog";
 import { useSelector } from "react-redux";
 
 export default function () {
@@ -14,7 +15,8 @@ export default function () {
         <AppBarBackButton destination="Dashboard" />
         {franchise.name} &gt; Sales
       </div>
-      <div>
+      <div className="flex items-center gap-2">
+        <CrossFranchiseReturnDialog />
         <AddFranchiseSaleDialog />
       </div>
     </div>
