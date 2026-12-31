@@ -1,5 +1,6 @@
 import { baseUrl } from "@/app/constants";
 import { FranchiseCommissionsResponse } from "@/models/data/franchise-commission.model";
+import { Return } from "@/models/data/return.model";
 import { ShipFromStore } from "@/models/data/ship-from-store.model";
 import { WooOrder } from "@/models/data/woo-order.model";
 import { APIResponse } from "@/models/responses/api-response.model";
@@ -147,6 +148,60 @@ export const uploadWooOrderShippingLabel = async (
   );
   if (!response.ok) {
     await parseError(response, "Failed to upload shipping label.");
+  }
+  return response.json();
+};
+
+export interface FranchiseLedgerEntryRow {
+  id: number;
+  created_at: string;
+  franchise_id: number;
+  company_id: number;
+  return_id?: number | null;
+  entry_type: string;
+  amount: number;
+  comment: string;
+}
+
+export interface InterFranchiseReturnRow extends Return {
+  ledger_entries: FranchiseLedgerEntryRow[];
+}
+
+export interface InterFranchiseReturnsResponse {
+  items: InterFranchiseReturnRow[];
+  total: number;
+  page: number;
+  limit: number;
+  total_pages: number;
+}
+
+export const listCompanyInterFranchiseReturns = async (params?: {
+  company_id?: number;
+  franchise_id?: number;
+  type?: string;
+  start_date?: string;
+  end_date?: string;
+  page?: number;
+  limit?: number;
+}): Promise<APIResponse<InterFranchiseReturnsResponse>> => {
+  const sp = new URLSearchParams();
+  if (params?.company_id != null) sp.set("company_id", String(params.company_id));
+  if (params?.franchise_id != null) sp.set("franchise_id", String(params.franchise_id));
+  if (params?.type && params.type !== "all") sp.set("type", params.type);
+  if (params?.start_date) sp.set("start_date", params.start_date);
+  if (params?.end_date) sp.set("end_date", params.end_date);
+  if (params?.page) sp.set("page", String(params.page));
+  if (params?.limit) sp.set("limit", String(params.limit));
+  const qs = sp.toString() ? `?${sp.toString()}` : "";
+  const response = await fetch(
+    `${baseUrl}/franchise-fulfillment/inter-franchise-returns${qs}`,
+    {
+      method: "GET",
+      headers: authHeaders(),
+    }
+  );
+  if (!response.ok) {
+    await parseError(response, "Failed to fetch inter-franchise returns.");
   }
   return response.json();
 };

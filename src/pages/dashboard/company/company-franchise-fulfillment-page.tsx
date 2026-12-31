@@ -8,6 +8,7 @@ import { CompanyFranchiseCommissionsTable } from "@/components/feature-specific/
 import { createCompanyFranchiseFulfillmentOrdersColumns, FRANCHISE_FULFILLMENT_ORDER_SEARCH_COLUMN } from "@/components/feature-specific/ship-from-store/company-franchise-fulfillment-orders-columns";
 import { CompanyFranchiseWooRefundDetailDialog } from "@/components/feature-specific/woo-refund/company-franchise-woo-refund-detail-dialog";
 import { CompanyFranchiseWooRefundsTable } from "@/components/feature-specific/woo-refund/company-franchise-woo-refunds-table";
+import { CompanyInterFranchiseReturnsTable } from "@/components/feature-specific/franchise-sales/company-inter-franchise-returns-table";
 import { MarkWooRefundReimbursedDialog } from "@/components/feature-specific/woo-refund/mark-woo-refund-reimbursed-dialog";
 import {
   canSettleRefund,
@@ -65,6 +66,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { endOfDay, format, startOfDay } from "date-fns";
 import {
+  ArrowLeftRight,
   Car,
   CalendarIcon,
   CheckCircle2,
@@ -83,7 +85,7 @@ import { DateRange } from "react-day-picker";
 import { useSelector } from "react-redux";
 import { useLocation, useSearchParams } from "react-router-dom";
 
-const TAB_VALUES = ["shipments", "orders", "commissions", "refunds"] as const;
+const TAB_VALUES = ["shipments", "orders", "commissions", "refunds", "inter-franchise"] as const;
 type TabValue = (typeof TAB_VALUES)[number];
 
 function isTabValue(value: string | null): value is TabValue {
@@ -258,6 +260,7 @@ export default function CompanyFranchiseFulfillmentPage() {
     ],
     queryFn: () =>
       listCompanyWooRefunds({
+        company_id: companyId,
         franchise_id: franchiseFilter,
         reimbursement_status:
           reimbursementFilter === "all" ? undefined : reimbursementFilter,
@@ -274,6 +277,7 @@ export default function CompanyFranchiseFulfillmentPage() {
     ],
     queryFn: () =>
       listCompanyWooRefunds({
+        company_id: companyId,
         franchise_id: franchiseFilter,
         limit: 500,
       }),
@@ -316,9 +320,13 @@ export default function CompanyFranchiseFulfillmentPage() {
     }) => {
       const results = await Promise.allSettled(
         refundIds.map((id) =>
-          markCompanyWooRefundReimbursed(id, {
-            payment_reference: paymentReference || undefined,
-          })
+          markCompanyWooRefundReimbursed(
+            id,
+            {
+              payment_reference: paymentReference || undefined,
+            },
+            companyId
+          )
         )
       );
       const failed = results.filter((r) => r.status === "rejected").length;
@@ -657,6 +665,10 @@ export default function CompanyFranchiseFulfillmentPage() {
               {refunds.length}
             </Badge>
           </TabsTrigger>
+          <TabsTrigger value="inter-franchise">
+            <ArrowLeftRight className="mr-2 h-4 w-4" />
+            Inter-franchise
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="shipments" className="mt-4">
@@ -807,6 +819,19 @@ export default function CompanyFranchiseFulfillmentPage() {
                   isSettling={markReimbursedMutation.isPending}
                 />
               )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="inter-franchise" className="mt-4">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">
+                Inter-franchise Returns &amp; Exchanges
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <CompanyInterFranchiseReturnsTable companyId={company?.ID} />
             </CardContent>
           </Card>
         </TabsContent>

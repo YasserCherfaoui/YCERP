@@ -268,7 +268,11 @@ export default function () {
                 {new Intl.NumberFormat("en-DZ", {
                   style: "currency",
                   currency: "DZD",
-                }).format((todayTotal?.data?.total_amount || 0) - (todayTotal?.data?.total_franchise_price || 0))}
+                }).format(
+                  todayTotal?.data?.franchise_benefit ??
+                    ((todayTotal?.data?.total_amount || 0) -
+                      (todayTotal?.data?.total_franchise_price || 0))
+                )}
               </p>
               <div className="text-lg text-white flex items-center gap-2">
                 <p>
@@ -345,7 +349,11 @@ export default function () {
                 {new Intl.NumberFormat("en-DZ", {
                   style: "currency",
                   currency: "DZD",
-                }).format((rangeTotal?.data?.total_amount || 0) - (rangeTotal?.data?.total_franchise_price || 0))}
+                }).format(
+                  rangeTotal?.data?.franchise_benefit ??
+                    ((rangeTotal?.data?.total_amount || 0) -
+                      (rangeTotal?.data?.total_franchise_price || 0))
+                )}
               </p>
             </CardContent>
           </Card>

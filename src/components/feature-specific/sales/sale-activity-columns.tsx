@@ -4,6 +4,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { Badge } from "@/components/ui/badge";
 import {
   Table,
   TableBody,
@@ -58,11 +59,26 @@ export function createSaleReturnColumns(
       accessorKey: "sale.ID",
       id: "sale_id",
       header: "Sale ID",
-      cell: ({ row }) => (
-        <div className="text-sm">
-          {row.original.sale ? `S-${row.original.sale.ID}` : "—"}
-        </div>
-      ),
+      cell: ({ row }) => {
+        const r = row.original.return;
+        const isInter =
+          r.origin_franchise_id != null &&
+          r.origin_franchise_id !== r.franchise_id;
+        return (
+          <div className="flex flex-wrap items-center gap-1.5 text-sm">
+            <span>{row.original.sale ? `S-${row.original.sale.ID}` : r.sale_id ? `S-${r.sale_id}` : "—"}</span>
+            {isInter && (
+              <Badge
+                variant="outline"
+                className="border-sky-500/40 bg-sky-500/10 text-[10px] text-sky-700 dark:text-sky-300"
+                title={`Origin franchise: ${r.origin_franchise?.name ?? `#${r.origin_franchise_id}`}`}
+              >
+                Inter-franchise
+              </Badge>
+            )}
+          </div>
+        );
+      },
       filterFn: (row, _id, value) =>
         (row.original.sale?.ID.toString() ?? "")
           .toLowerCase()
@@ -154,11 +170,26 @@ export function createSaleExchangeColumns(
       accessorKey: "sale.ID",
       id: "sale_id",
       header: "Sale ID",
-      cell: ({ row }) => (
-        <div className="text-sm">
-          {row.original.sale ? `S-${row.original.sale.ID}` : "—"}
-        </div>
-      ),
+      cell: ({ row }) => {
+        const r = row.original.return;
+        const isInter =
+          r.origin_franchise_id != null &&
+          r.origin_franchise_id !== r.franchise_id;
+        return (
+          <div className="flex flex-wrap items-center gap-1.5 text-sm">
+            <span>{row.original.sale ? `S-${row.original.sale.ID}` : r.sale_id ? `S-${r.sale_id}` : "—"}</span>
+            {isInter && (
+              <Badge
+                variant="outline"
+                className="border-sky-500/40 bg-sky-500/10 text-[10px] text-sky-700 dark:text-sky-300"
+                title={`Origin franchise: ${r.origin_franchise?.name ?? `#${r.origin_franchise_id}`}`}
+              >
+                Inter-franchise
+              </Badge>
+            )}
+          </div>
+        );
+      },
       filterFn: (row, _id, value) =>
         (row.original.sale?.ID.toString() ?? "")
           .toLowerCase()
