@@ -5,9 +5,11 @@ import {
   BulkApprovePayload,
   BulkRejectPayload,
   CreateStockReconciliationPayload,
+  DiscrepancyAnalysisResult,
   DriftConflictData,
   ListStockReconciliationParams,
   RejectStockReconciliationPayload,
+  RequestInvestigationResult,
   StockReconciliationListResponse,
   StockReconciliationRequest,
   UpdateStockReconciliationPayload,
@@ -238,6 +240,45 @@ export const bulkRejectReconciliationRequests = async (
       method: "POST",
       headers: getAuthHeaders(),
       body: JSON.stringify(payload),
+    }
+  );
+  await handleApiError(response);
+  return response.json();
+};
+
+export const getReconciliationAnalysis = async (params?: {
+  company_id?: number;
+  franchise_id?: number;
+  status?: string;
+  bulk_threshold?: number;
+}): Promise<APIResponse<DiscrepancyAnalysisResult>> => {
+  const sp = new URLSearchParams();
+  if (params?.company_id) sp.append("company_id", String(params.company_id));
+  if (params?.franchise_id)
+    sp.append("franchise_id", String(params.franchise_id));
+  if (params?.status) sp.append("status", params.status);
+  if (params?.bulk_threshold)
+    sp.append("bulk_threshold", String(params.bulk_threshold));
+  const qs = sp.toString() ? `?${sp.toString()}` : "";
+  const response = await fetch(
+    `${baseUrl}/stock-reconciliation-requests/analysis${qs}`,
+    {
+      method: "GET",
+      headers: getAuthHeaders(),
+    }
+  );
+  await handleApiError(response);
+  return response.json();
+};
+
+export const investigateReconciliationRequest = async (
+  id: number
+): Promise<APIResponse<RequestInvestigationResult>> => {
+  const response = await fetch(
+    `${baseUrl}/stock-reconciliation-requests/${id}/investigate`,
+    {
+      method: "GET",
+      headers: getAuthHeaders(),
     }
   );
   await handleApiError(response);

@@ -4,7 +4,6 @@ import {
   AlertTriangle,
   Apple,
   BarChart3,
-  Bell,
   ClipboardCheck,
   DollarSign,
   Package,
@@ -62,7 +61,6 @@ const menuSections: MenuSection[] = [
   {
     title: "Store",
     items: [
-      { label: "Stock alerts", icon: Bell, href: "stock-alerts" },
       { label: "Customers", icon: Users, href: "crm/customers" },
     ],
   },

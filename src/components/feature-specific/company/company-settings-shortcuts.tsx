@@ -6,7 +6,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { BellRing, ChevronRight, MessageSquare, ShoppingBag, Users } from "lucide-react";
+import { ChevronRight, MessageSquare, ShoppingBag, Users } from "lucide-react";
 import { Link } from "react-router-dom";
 
 const links = [
@@ -15,12 +15,6 @@ const links = [
     title: "WhatsApp",
     description: "Notification templates and phone lists",
     icon: MessageSquare,
-  },
-  {
-    href: (id: number) => `/company/${id}/stock-alerts`,
-    title: "Stock alerts",
-    description: "Thresholds, notifications, and configuration",
-    icon: BellRing,
   },
   {
     href: (id: number) => `/company/${id}/iam`,
