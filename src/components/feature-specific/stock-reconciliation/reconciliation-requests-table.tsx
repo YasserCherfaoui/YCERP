@@ -39,11 +39,13 @@ import {
   StockReconciliationAPIError,
 } from "@/services/stock-reconciliation-service";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, Check, X } from "lucide-react";
+import { AlertTriangle, Check, SearchCheck, X } from "lucide-react";
 import { useMemo, useState } from "react";
+import { InvestigateReconciliationDialog } from "./investigate-reconciliation-dialog";
 import { ReconciliationStatusBadge } from "./reconciliation-status-badge";
 import { RequestReconciliationDialog } from "./request-reconciliation-dialog";
 import { ReviewReconciliationDialog } from "./review-reconciliation-dialog";
+import { SettleDriftDialog } from "./settle-drift-dialog";
 
 interface Props {
   mode: "franchise" | "company";
@@ -63,10 +65,15 @@ export function ReconciliationRequestsTable({ mode, companyId }: Props) {
   const [reviewing, setReviewing] = useState<StockReconciliationRequest | null>(
     null
   );
+  const [investigatingId, setInvestigatingId] = useState<number | null>(null);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [bulkMode, setBulkMode] = useState<"approve" | "reject" | null>(null);
   const [bulkNote, setBulkNote] = useState<string>("");
   const [acknowledgeDrift, setAcknowledgeDrift] = useState<boolean>(false);
+  const [driftedToSettle, setDriftedToSettle] = useState<
+    StockReconciliationRequest[]
+  >([]);
+  const [settleNote, setSettleNote] = useState<string>("");
 
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -179,21 +186,33 @@ export function ReconciliationRequestsTable({ mode, companyId }: Props) {
     onSuccess: (res) => {
       const ok = res.data?.succeeded.length ?? 0;
       const failed = res.data?.failed ?? [];
+      const driftFailedIds = new Set(
+        failed
+          .filter((f) => f.code === "reconciliation/quantity-drift")
+          .map((f) => f.id)
+      );
+      const driftRows = rows.filter((r) => driftFailedIds.has(r.ID));
+      const otherFailedCount = failed.length - driftFailedIds.size;
+
       if (failed.length === 0) {
         toast({
           title: `Approved ${ok} request${ok === 1 ? "" : "s"}`,
           description: "Stock updated and recorded in the inventory ledger.",
         });
+      } else if (driftRows.length > 0) {
+        toast({
+          title: `Approved ${ok}, ${driftRows.length} need drift review`,
+          description:
+            otherFailedCount > 0
+              ? `Opening drift settlement dialog. ${otherFailedCount} other request(s) failed.`
+              : "Opening drift settlement dialog to set final quantities.",
+        });
+        setSettleNote(bulkNote.trim());
+        setDriftedToSettle(driftRows);
       } else {
-        const driftFailed = failed.filter(
-          (f) => f.code === "reconciliation/quantity-drift"
-        ).length;
         toast({
           title: `Approved ${ok}, skipped ${failed.length}`,
-          description:
-            driftFailed > 0
-              ? `${driftFailed} item(s) had stock drift and were skipped for manual review.`
-              : `${failed.length} request(s) could not be approved.`,
+          description: `${failed.length} request(s) could not be approved.`,
           variant: "destructive",
         });
       }
@@ -488,9 +507,20 @@ export function ReconciliationRequestsTable({ mode, companyId }: Props) {
                       </div>
                     )}
                     {req.status === "pending" && mode === "company" && (
-                      <Button size="sm" onClick={() => setReviewing(req)}>
-                        Review
-                      </Button>
+                      <div className="flex justify-end gap-1.5">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="gap-1"
+                          onClick={() => setInvestigatingId(req.ID)}
+                        >
+                          <SearchCheck className="h-3.5 w-3.5" />
+                          Investigate
+                        </Button>
+                        <Button size="sm" onClick={() => setReviewing(req)}>
+                          Review
+                        </Button>
+                      </div>
                     )}
                     {req.status !== "pending" && (
                       <span className="text-xs text-muted-foreground">—</span>
@@ -547,6 +577,21 @@ export function ReconciliationRequestsTable({ mode, companyId }: Props) {
         }}
         request={reviewing}
       />
+      <InvestigateReconciliationDialog
+        open={investigatingId !== null}
+        onOpenChange={(open) => {
+          if (!open) setInvestigatingId(null);
+        }}
+        requestId={investigatingId}
+      />
+      <SettleDriftDialog
+        open={driftedToSettle.length > 0}
+        onOpenChange={(open) => {
+          if (!open) setDriftedToSettle([]);
+        }}
+        requests={driftedToSettle}
+        initialAdminNote={settleNote}
+      />
 
       {/* Bulk Approve Dialog */}
       <Dialog
@@ -576,8 +621,9 @@ export function ReconciliationRequestsTable({ mode, companyId }: Props) {
                   {selectedDriftCount === 1 ? " has" : "s have"} stock drift
                 </AlertTitle>
                 <AlertDescription>
-                  Leave the checkbox unchecked to safely skip drifted items for
-                  manual review, or acknowledge drift to apply requested counts.
+                  Leave the checkbox unchecked to approve non-drifted items now
+                  and open a drift settlement dialog for the rest, or
+                  acknowledge drift to apply requested counts directly.
                 </AlertDescription>
               </Alert>
             )}

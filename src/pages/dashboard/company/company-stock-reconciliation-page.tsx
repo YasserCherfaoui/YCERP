@@ -1,10 +1,13 @@
 import { RootState } from "@/app/store";
 import AppBarBackButton from "@/components/common/app-bar-back-button";
 import { InventoryPageShell } from "@/components/feature-specific/company-warehouse/inventory-page-shell";
+import { ReconciliationAnalysisPanel } from "@/components/feature-specific/stock-reconciliation/reconciliation-analysis-panel";
 import { ReconciliationRequestsTable } from "@/components/feature-specific/stock-reconciliation/reconciliation-requests-table";
 import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getCompanyReconciliationPendingCount } from "@/services/stock-reconciliation-service";
 import { useQuery } from "@tanstack/react-query";
+import { BarChart3, ClipboardCheck } from "lucide-react";
 import { useSelector } from "react-redux";
 
 export default function CompanyStockReconciliationPage() {
@@ -38,15 +41,42 @@ export default function CompanyStockReconciliationPage() {
               )}
             </div>
             <p className="text-sm text-muted-foreground">
-              Review franchise-submitted stock counts and drift alerts before
-              posting adjustments to the inventory ledger.
+              Review franchise-submitted stock counts, drift alerts, and
+              discrepancy root causes before posting adjustments to the ledger.
             </p>
           </div>
         </div>
       </header>
 
       <div className="mt-4 flex min-h-0 flex-1 flex-col">
-        <ReconciliationRequestsTable mode="company" companyId={company?.ID} />
+        <Tabs defaultValue="requests" className="w-full">
+          <TabsList>
+            <TabsTrigger value="requests" className="gap-1.5">
+              <ClipboardCheck className="h-4 w-4" />
+              Requests
+              {pendingCount > 0 && (
+                <Badge variant="secondary" className="ml-1">
+                  {pendingCount}
+                </Badge>
+              )}
+            </TabsTrigger>
+            <TabsTrigger value="analysis" className="gap-1.5">
+              <BarChart3 className="h-4 w-4" />
+              Discrepancy Analysis
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="requests" className="mt-4">
+            <ReconciliationRequestsTable
+              mode="company"
+              companyId={company?.ID}
+            />
+          </TabsContent>
+
+          <TabsContent value="analysis" className="mt-4">
+            <ReconciliationAnalysisPanel companyId={company?.ID} />
+          </TabsContent>
+        </Tabs>
       </div>
     </InventoryPageShell>
   );
