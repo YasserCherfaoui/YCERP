@@ -14,10 +14,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { StockReconciliationRequest } from "@/models/data/stock-reconciliation.model";
-import {
-  approveReconciliationRequest,
-  StockReconciliationAPIError,
-} from "@/services/stock-reconciliation-service";
+import { approveReconciliationRequest } from "@/services/stock-reconciliation-service";
+import type { StockReconciliationAPIError } from "@/services/stock-reconciliation-service";
 import { useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -141,7 +139,7 @@ export function SettleDriftDialog({
         } else {
           const err = res.reason as StockReconciliationAPIError | Error;
           const driftQty =
-            err instanceof StockReconciliationAPIError
+            err && typeof err === "object" && "driftData" in err
               ? err.driftData?.current_quantity
               : undefined;
           failureMap.set(row.request.ID, {
