@@ -9,7 +9,6 @@ import {
   AlertTriangle,
   ArrowLeftRight,
   Apple,
-  Bell,
   ChartNoAxesCombined,
   ChartPie,
   ClipboardCheck,
@@ -95,7 +94,6 @@ export default function CompanyControlPanelPage() {
       items: [
         { label: "Missing variants", icon: AlertTriangle, href: "missing-variants" },
         { label: "Stock reconciliation", icon: ClipboardCheck, href: "stock-reconciliation" },
-        { label: "Stock alerts", icon: Bell, href: "stock-alerts" },
         { label: "Unknown returns", icon: Undo2, href: "unknown-returns" },
         { label: "Broken items transfers", icon: PackageX, href: "broken-items-transfers" },
         { label: "Stock movements", icon: ArrowLeftRight, href: "stock-movements" },

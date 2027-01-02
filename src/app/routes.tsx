@@ -67,10 +67,6 @@ import CompanyWooLineItemsSummaryPage from "@/pages/dashboard/company/company-wo
 import CompanyFranchiseShipFromStorePage from "@/pages/dashboard/company/company-franchise-ship-from-store-page";
 import CompanyFranchiseSupportRoutePage from "@/pages/dashboard/company/company-franchise-support-route-page";
 import CompanyFranchiseVariantDepositsPage from "@/pages/dashboard/company/company-franchise-variant-deposits-page";
-import CompanyStockAlertsConfigPage from "@/pages/dashboard/company/company-stock-alerts-config-page";
-import CompanyStockAlertsHistoryPage from "@/pages/dashboard/company/company-stock-alerts-history-page";
-import CompanyStockAlertsNotificationsPage from "@/pages/dashboard/company/company-stock-alerts-notifications-page";
-import CompanyStockAlertsPage from "@/pages/dashboard/company/company-stock-alerts-page";
 import WhatsAppSettingsPage from "@/pages/dashboard/company/whatsapp-settings-page";
 import CompanySupplierPage from "@/pages/dashboard/company/company-supplier-page";
 import CompanySuppliersPage from "@/pages/dashboard/company/company-suppliers-page";
@@ -112,18 +108,11 @@ import FranchiseShipFromStorePage from "@/pages/franchise/dashboard/franchise-sh
 import FranchiseWooRefundPage from "@/pages/franchise/dashboard/franchise-woo-refund-page";
 import FranchiseProductsPage from "@/pages/franchise/dashboard/franchise-products-page";
 import FranchiseSalesPage from "@/pages/franchise/dashboard/franchise-sales-page";
-import FranchiseStockAlertsConfigPage from "@/pages/franchise/dashboard/franchise-stock-alerts-config-page";
-import FranchiseStockAlertsHistoryPage from "@/pages/franchise/dashboard/franchise-stock-alerts-history-page";
-import FranchiseStockAlertsNotificationsPage from "@/pages/franchise/dashboard/franchise-stock-alerts-notifications-page";
-import FranchiseStockAlertsPage from "@/pages/franchise/dashboard/franchise-stock-alerts-page";
 import HomePage from "@/pages/home-page";
 import UserLoginPage from "@/pages/moderator/auth/login-page";
 import ModeratorMobilePage from "@/pages/moderator/dashboard/moderator-mobile-page";
 import ModeratorBrokenItemsTransfersPage from "@/pages/moderator/dashboard/moderator-broken-items-transfers-page";
 import ModeratorBrokenItemsDeclarationsPage from "@/pages/moderator/dashboard/moderator-broken-items-declarations-page";
-import ModeratorStockAlertsHistoryPage from "@/pages/moderator/dashboard/moderator-stock-alerts-history-page";
-import ModeratorStockAlertsNotificationsPage from "@/pages/moderator/dashboard/moderator-stock-alerts-notifications-page";
-import ModeratorStockAlertsPage from "@/pages/moderator/dashboard/moderator-stock-alerts-page";
 import UserAlgiersSalesPage from "@/pages/moderator/dashboard/user-algiers-sales-page";
 import UserMenuPage from "@/pages/moderator/dashboard/user-menu-page";
 import UserSalesPage from "@/pages/moderator/dashboard/user-sales-page";
@@ -172,12 +161,6 @@ export default function AppRouter() {
             <Route path="expenses">
               <Route index element={<FranchiseExpensesPage />} />
               <Route path="reports" element={<FranchiseExpensesReportsPage />} />
-            </Route>
-            <Route path="stock-alerts">
-              <Route index element={<FranchiseStockAlertsPage />} />
-              <Route path="history" element={<FranchiseStockAlertsHistoryPage />} />
-              <Route path="config" element={<FranchiseStockAlertsConfigPage />} />
-              <Route path="notifications" element={<FranchiseStockAlertsNotificationsPage />} />
             </Route>
             <Route path="support" element={<Navigate to="/myFranchise" replace />} />
           </Route>
@@ -242,11 +225,6 @@ export default function AppRouter() {
               <Route index element={<DeliveryListPage />} />
               <Route path=":id" element={<DeliveryDashboardPage />} />
               <Route path=":id/employees/:employeeId" element={<DeliveryEmployeeProfilePage />} />
-            </Route>
-            <Route path="stock-alerts">
-              <Route index element={<ModeratorStockAlertsPage />} />
-              <Route path="history" element={<ModeratorStockAlertsHistoryPage />} />
-              <Route path="notifications" element={<ModeratorStockAlertsNotificationsPage />} />
             </Route>
             <Route path="broken-items-transfers" element={<ModeratorBrokenItemsTransfersPage />} />
             <Route path="stock-movements" element={<CompanyStockMovementsPage />} />
@@ -356,12 +334,6 @@ export default function AppRouter() {
                 <Route path=":affiliateID" element={<CompanyAffiliateDetailsPage />} />
               </Route>
               <Route path="affiliate-applications" element={<CompanyAffiliateApplicationsPage />} />
-              <Route path="stock-alerts">
-                <Route index element={<CompanyStockAlertsPage />} />
-                <Route path="history" element={<CompanyStockAlertsHistoryPage />} />
-                <Route path="config" element={<CompanyStockAlertsConfigPage />} />
-                <Route path="notifications" element={<CompanyStockAlertsNotificationsPage />} />
-              </Route>
               <Route path="broken-items-transfers" element={<CompanyBrokenItemsTransfersPage />} />
               <Route path="stock-movements" element={<CompanyStockMovementsPage />} />
               <Route path="broken-items-declarations" element={<CompanyBrokenItemsDeclarationsPage />} />

@@ -6,7 +6,6 @@ import {
   AlertTriangle,
   ArrowLeftRight,
   Apple,
-  Bell,
   Handshake,
   Package,
   PackageX,
@@ -110,11 +109,6 @@ const quickMenu = [
     label: "Pickup requests",
     icon: Truck,
     href: "pickup-requests",
-  },
-  {
-    label: "Stock Alerts",
-    icon: Bell,
-    href: "stock-alerts",
   },
   {
     label: "Broken Items Transfers",
